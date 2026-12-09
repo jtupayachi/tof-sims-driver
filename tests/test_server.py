@@ -54,7 +54,11 @@ def test_config_and_page(server):
     cfg = json.loads(call(server + "/api/config")[1])
     assert cfg["uploads"] is True and ".itm" in cfg["exts"] and cfg["version"]
     st, page, _ = call(server + "/")
-    assert st == 200 and b"Selected-peak PCA" in page and b'id="pane_docs"' in page
+    assert st == 200 and b"flutter_bootstrap.js" in page
+    st_app, app_page, _ = call(server + "/app.html")
+    assert st_app == 200 and b"Selected-peak PCA" in app_page and b"Autoencoder + SHAP" in app_page and b'id="sess_save"' in app_page
+    st_js, js_body, _ = call(server + "/flutter_bootstrap.js")
+    assert st_js == 200 and len(js_body) > 100
 
 
 def test_export_endpoint(server):
@@ -72,3 +76,27 @@ def test_export_endpoint(server):
     bad = dict(res, scores=[[1.0]])
     st, body, _ = call(server + "/api/export", json.dumps(dict(results=[bad])).encode())
     assert st == 400 and "cannot export" in json.loads(body)["error"]
+    sel = compute_pca(store, list(store.vec), ["a"] * 3 + ["b"] * 3, 3, "tic", True, "mine",
+                      peaks=[dict(name="", lo=j, hi=j + 1) for j in (5, 10, 20)], figures=False)
+    three = [res, dict(res, tab="filtered"), sel]                         # one result per PCA tab
+    st, body, _ = call(server + "/api/export", json.dumps(dict(results=three)).encode())
+    assert st == 200 and "filtered_files_pca/scores.csv" in zipfile.ZipFile(io.BytesIO(body)).namelist()
+
+
+def test_pca_rerun_on_ticked_files_is_tagged(dirs):
+    ref, usr = dirs
+    make_sample(ref / "refC_pos2" / "itm", peaks=((29.0391, 300), (41.0391, 2500), (43.0548, 900)), seed=4)
+    st_ = Store(ref, usr)
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(st_))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_address[1]}"
+    try:
+        body = dict(samples=[{"sample": "refA_pos1", "label": "a"}, {"sample": "refC_pos2", "label": "b"}],
+                    n_components=2, mode="all", bin=1.0, tab="filtered")
+        st, resp, _ = call(url + "/api/pca", json.dumps(body).encode())
+        res = json.loads(resp)
+        assert st == 200 and res["tab"] == "filtered" and res["names"] == ["refA_pos1", "refC_pos2"]
+        st, resp, _ = call(url + "/api/pca", json.dumps(dict(body, tab=None)).encode())
+        assert st == 200 and "tab" not in json.loads(resp)
+    finally:
+        srv.shutdown()

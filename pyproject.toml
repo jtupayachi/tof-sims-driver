@@ -26,6 +26,7 @@ dependencies = [
     "pyarrow>=10",
     "scipy>=1.9",
     "scikit-learn>=1.1",
+    "torch>=2.2",
     "matplotlib>=3.7",
     "pySPM>=0.6",
     "plotly>=5",                 # the browser UI serves Plotly from here, so it works offline
@@ -47,7 +48,7 @@ tofsims-probe = "tof_sims_driver.data_probe:cli"
 where = ["src"]
 
 [tool.setuptools.package-data]
-tof_sims_driver = ["static/*.html"]
+tof_sims_driver = ["static/*.html", "static/flutter_web/**/*", "static/flutter_web/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

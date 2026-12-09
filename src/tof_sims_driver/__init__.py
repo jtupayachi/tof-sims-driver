@@ -5,6 +5,7 @@ Modules:
     data_probe  dump the block tree of an IONTOF file
     store       access to the processed ion events (spectra, images, peaks)
     pca         preprocessing + PCA, with every step and formula reported
+    autoencoder nonlinear autoencoder + KernelSHAP feature attributions
     figures     matplotlib figures of a PCA result
     server      interactive browser (HTTP server + single-page app)
 """

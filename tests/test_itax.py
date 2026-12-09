@@ -14,7 +14,7 @@ from conftest import make_sample
 import tof_sims_driver.uploads as U
 from tof_sims_driver.server import make_handler
 from tof_sims_driver.store import Store
-from tof_sims_driver.uploads import UploadManager
+from tof_sims_driver.uploads import UploadDuplicate, UploadManager
 
 
 def write_itax(out, peaks=((29.04, 100.0), (41.04, 250.0), (43.05, 400.0))):
@@ -75,8 +75,11 @@ def test_itm_and_itax_of_one_measurement_become_one_sample(up):
     s = st.samples["user:6PPD_pos1"]
     assert s["files"] == ["itm", "itax"] and st.has_stored("user:6PPD_pos1") and s["label"] == "grp"
     assert len([k for k in st.samples if k.startswith("user:")]) == 1
-    again = send(mgr, "6PPD_pos1.itm")                       # same extension again = another upload, not the pair
-    assert again["sample"] == "user:6PPD_pos1_2"
+    with pytest.raises(UploadDuplicate):                    # same name and extension again = duplicate, skipped
+        send(mgr, "6PPD_pos1.itm")
+    assert len([k for k in st.samples if k.startswith("user:")]) == 1 and not st.partial_user()
+    assert mgr.jobs()[-1]["status"] == "skipped"
+    assert sorted(p.name for p in (mgr.root / "incoming").iterdir()) == ["6PPD_pos1.itax", "6PPD_pos1.itm"]
 
 
 def test_itax_first_waits_for_its_itm(up):

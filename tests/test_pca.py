@@ -50,9 +50,12 @@ def test_figures(store):
     names = list(store.vec)
     res = compute_pca(store, names, [""] * 8, 4, "tic", True, "all")
     ids = [f["id"] for f in res["figures"]]
-    assert ids == ["scree", "scores", "pcloadings", "drivers"]
+    pairs = [f"scores_pc{a}_pc{b}" for a in range(1, 5) for b in range(a + 1, 5)]
+    pcs = [f"pcloadings_pc{c}" for c in range(1, 5)]
+    assert ids == ["scree"] + pairs + pcs + ["drivers"]
     assert "loadquad" not in ids and "loadings" not in ids and "labelbiplot" not in ids and "corr" not in ids
-    assert all(f["png"].startswith("data:image/png;base64,") and f["formula"] for f in res["figures"])
+    assert all(f["png"].startswith("data:image/png;base64,") and f["pdf"].startswith("data:application/pdf;base64,") and f["formula"]
+               for f in res["figures"])
     assert res["figures"][1]["caption"].startswith("Figure 2.")
     assert all(len(f["title"]) <= 32 for f in res["figures"])                            # short titles
     assert "90% confidence ellipse" in res["figures"][1]["caption"] and "k-means" not in res["figures"][1]["caption"]
@@ -63,13 +66,17 @@ def test_figures_per_label_loadings(store):
     names = list(store.vec)
     res = compute_pca(store, names, ["a"] * 4 + ["b"] * 4, 4, "tic", True, "all")
     ids = [f["id"] for f in res["figures"]]
-    assert ids == ["scree", "scores", "pcloadings", "drivers", "labelpc", "labelload"]   # all PCs and all labels in each figure
+    pairs4 = [f"scores_pc{a}_pc{b}" for a in range(1, 5) for b in range(a + 1, 5)]
+    pcs4 = [f"pcloadings_pc{c}" for c in range(1, 5)]
+    assert ids == ["scree"] + pairs4 + pcs4 + ["drivers", "labelpc", "labelload_a", "labelload_b"]
     assert all(len(f["title"]) <= 32 for f in res["figures"])
     one = compute_pca(store, names, ["a"] * 8, 4, "tic", True, "all")                # one label = every file: nothing to contrast
-    assert [f["id"] for f in one["figures"]] == ["scree", "scores", "pcloadings", "drivers"]
+    assert [f["id"] for f in one["figures"]] == ["scree"] + pairs4 + pcs4 + ["drivers"]
     sel = compute_pca(store, names, ["a"] * 4 + ["b"] * 4, 3, "tic", True, "mine",
                       peaks=[dict(name=f"P{j}", lo=j, hi=j + 1) for j in (5, 10, 20, 30, 40)])
-    assert [f["id"] for f in sel["figures"]] == ids
+    pairs3 = [f"scores_pc{a}_pc{b}" for a in range(1, 4) for b in range(a + 1, 4)]
+    pcs3 = [f"pcloadings_pc{c}" for c in range(1, 4)]
+    assert [f["id"] for f in sel["figures"]] == ["scree"] + pairs3 + pcs3 + ["drivers", "labelpc", "labelload_a", "labelload_b"]
 
 
 def test_label_loadings_reconstruct_group_mean(store):
@@ -89,7 +96,7 @@ def test_label_loadings_reconstruct_group_mean(store):
 
 
 def _scores_caption(res):
-    return next(f["caption"] for f in res["figures"] if f["id"] == "scores")
+    return next(f["caption"] for f in res["figures"] if f["id"].startswith("scores_"))
 
 
 def test_figure_3_ellipses_follow_the_labels(store):
@@ -190,3 +197,34 @@ def test_tune_closest_pc_reports_pc_loadings_and_shuffle_p():
     assert 0 < len(r["loadings"]) <= 12 and r["figure"].startswith("data:image/png;base64,")
     # the A/B marker peak makes PC1 the separating PC, so it is not the closest one
     assert b["pc"] != 1 and r["pcs"][0]["dz"] > b["dz"]
+
+
+def test_every_label_has_its_own_colour_and_marker():
+    from tof_sims_driver.figures import MARKERS, style_color, style_marker
+    styles = [(style_color(k), style_marker(k)) for k in range(300)]
+    assert len({c for c, _ in styles}) == 300                     # colours never repeat
+    assert all(style_marker(k) != style_marker(k + 1) for k in range(299)) and set(MARKERS) <= {m for _, m in styles}
+
+
+def test_group_names_never_overlap_dots_or_each_other():
+    import matplotlib
+    matplotlib.use("Agg")
+    from matplotlib.figure import Figure
+    from tof_sims_driver.figures import place_group_names
+    rng = np.random.default_rng(1)
+    fig = Figure(figsize=(5, 4), layout="constrained")
+    ax = fig.add_subplot()
+    pts = rng.normal(0, 1, (120, 2))                                   # a crowded panel
+    ax.scatter(pts[:, 0], pts[:, 1], s=38)
+    labs = [(f"group {k}", tuple(pts[k * 12:(k + 1) * 12].mean(0)), "#333") for k in range(10)]
+    fig.draw_without_rendering()
+    fig.set_layout_engine("none")
+    n_over, _ = place_group_names(fig, ax, labs, pts, [], fs=8)
+    assert n_over == 0
+    r = fig._get_renderer()
+    boxes = [t.get_window_extent(r) for t in ax.texts]
+    assert len(boxes) == 10
+    dots = ax.transData.transform(pts)
+    for i, b in enumerate(boxes):
+        assert not any(b.overlaps(o) for o in boxes[i + 1:])
+        assert not ((dots[:, 0] > b.x0) & (dots[:, 0] < b.x1) & (dots[:, 1] > b.y0) & (dots[:, 1] < b.y1)).any()

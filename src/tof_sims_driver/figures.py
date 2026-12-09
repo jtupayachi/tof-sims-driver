@@ -1,9 +1,11 @@
 """Matplotlib figures for a PCA result (see :func:`tof_sims_driver.pca.compute_pca`).
 
-Each figure is returned as ``{id, title, caption, formula, formula_png, png}``: ``png`` / ``formula_png``
-are data URIs, ``formula`` the list of mathtext (LaTeX) lines behind the plot.
+Each figure is returned as ``{id, title, caption, formula, formula_png, png, pdf}``: ``pdf`` is a vector PDF
+data URI (used for downloads and export), ``png`` is a PNG data URI for inline preview in the browser, and
+``formula`` / ``formula_png`` are the mathtext (LaTeX) lines behind the plot.
 """
 import base64
+import colorsys
 import io
 import math
 import re
@@ -12,9 +14,28 @@ import threading
 
 import numpy as np
 
-PAL = ["#2b6cb0", "#c53030", "#2f855a", "#b7791f", "#6b46c1", "#319795", "#d53f8c", "#718096"]
-MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*"]
+# Every label / PC / peak gets its own colour AND its own marker, so no two ever look the same: the first 12 colours
+# are hand-picked, after that new hues are generated (golden-angle steps, never repeating). The same rule is used by
+# the interactive biplot in static/app.html (styleColor / styleSymbol), so a label looks the same everywhere.
+PAL = ["#2b6cb0", "#c53030", "#2f855a", "#b7791f", "#6b46c1", "#319795", "#d53f8c", "#718096",
+       "#dd6b20", "#1a202c", "#8c4a2f", "#7cb518"]
+MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*", "p", "h", "<", ">"]
 _FIG_LOCK = threading.Lock()
+
+
+def style_color(k):
+    """Colour number `k` (0, 1, 2, ...); different for every k."""
+    if k < len(PAL):
+        return PAL[k]
+    j = k - len(PAL)
+    h, l, s = (0.11 + j * 0.6180339887498949) % 1.0, (0.36, 0.5)[j % 2], 0.7
+    r, g, b = colorsys.hls_to_rgb(h, l, s)
+    return "#%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255))
+
+
+def style_marker(k):
+    """Marker number `k`; together with :func:`style_color` every k has a look of its own."""
+    return MARKERS[k % len(MARKERS)]
 
 
 def _fmt(name):
@@ -94,6 +115,130 @@ class _Packer:
         return False
 
 
+LEADER = "#8a8f98"                         # grey of the line joining a label name to the centre of its files
+
+
+def place_group_names(fig, ax, labels, points, curves, fs=8, point_r_pt=4.0, grow=1.3, tries=4):
+    """Put every label name of one scores panel where it touches nothing - no dot, no ellipse outline, no zero line,
+    no other name or leader line, inside the axes - as close to the centre of its files as possible, joined to that
+    centre by a thin grey line. When a panel is too crowded its axis limits are widened (by `grow`, up to `tries` times)
+    to make room; only if that still fails is a name put where it overlaps least. Never drops a name.
+
+    `labels` = [(name, (x, y) centre in data units, colour)], `points` = (N, 2) data coordinates of the dots,
+    `curves` = list of (M, 2) data-coordinate polylines (the ellipse outlines). The figure layout must be final
+    (call ``fig.draw_without_rendering()`` and freeze it first). Returns (names that had to overlap, axes were widened)."""
+    if not labels:
+        return 0, False
+    r = fig._get_renderer()
+    px = fig.dpi / 72.0
+    sizes = []
+    for name, _, _ in labels:                             # text size in pixels (+ a small margin)
+        t = ax.text(0, 0, name, fontsize=fs)
+        bb = t.get_window_extent(r)
+        t.remove()
+        sizes.append((bb.width + 4.0, bb.height + 3.0))
+    points = np.asarray(points, float).reshape(-1, 2)
+    for k in range(tries + 1):
+        out = _place_names(ax, labels, sizes, points, curves, point_r_pt * px, allow_overlap=k == tries)
+        if out is not None:
+            break
+        x0, x1 = ax.get_xlim()
+        y0, y1 = ax.get_ylim()
+        cx, cy, hx, hy = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 * grow, (y1 - y0) / 2 * grow
+        ax.set_xlim(cx - hx, cx + hx)
+        ax.set_ylim(cy - hy, cy + hy)
+    ax.set_autoscale_on(False)                            # the leader lines must not move the limits again
+    inv = ax.transData.inverted()
+    box = ax.get_window_extent(r)
+    n_overlap = 0
+    for (name, xy, color), (tx, ty, ex, ey, ok) in zip(labels, out):
+        n_overlap += not ok
+        if ex is not None:
+            e = inv.transform((box.x0 + ex, box.y0 + ey))
+            ax.plot([xy[0], e[0]], [xy[1], e[1]], color=LEADER, lw=0.7, zorder=2.6, solid_capstyle="round")
+            ax.plot([xy[0]], [xy[1]], marker="o", ms=2.2, color=LEADER, zorder=2.6)
+        d = inv.transform((box.x0 + tx, box.y0 + ty))
+        ax.text(d[0], d[1], name, fontsize=fs, color=color, ha="center", va="center", zorder=6, clip_on=False)
+    return n_overlap, k > 0
+
+
+def _place_names(ax, labels, sizes, points, curves, prad, allow_overlap):
+    """One placement pass in pixel space (see :func:`place_group_names`). Returns [(text x, y, leader end x, y, free)]
+    in pixels relative to the axes corner, or None when a name finds no free spot (and `allow_overlap` is off)."""
+    r = ax.figure._get_renderer()
+    box = ax.get_window_extent(r)
+    W, H = int(math.ceil(box.width)) + 1, int(math.ceil(box.height)) + 1
+    T = ax.transData
+    grid = np.zeros((H, W), bool)                         # True = taken (dot, outline, zero line, name, leader)
+    names = np.zeros((H, W), bool)                        # True = a name (leader lines must not cross these)
+
+    def to_px(xy):
+        return T.transform(np.asarray(xy, float).reshape(-1, 2)) - (box.x0, box.y0)
+
+    def mark(g, p, rad=1):
+        xi, yi = np.rint(p[:, 0]).astype(int), np.rint(p[:, 1]).astype(int)
+        for dx in range(-rad, rad + 1):
+            for dy in range(-rad, rad + 1):
+                x_, y_ = xi + dx, yi + dy
+                ok = (x_ >= 0) & (x_ < W) & (y_ >= 0) & (y_ < H)
+                g[y_[ok], x_[ok]] = True
+
+    def dense(p, step=0.5):                               # resample a polyline so no gap is wider than `step` pixels
+        if len(p) < 2:
+            return p
+        s = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
+        u = np.arange(0.0, s[-1] + step, step)
+        return np.column_stack([np.interp(u, s, p[:, 0]), np.interp(u, s, p[:, 1])])
+
+    if len(points):
+        mark(grid, to_px(points), int(math.ceil(prad)) + 1)
+    for c in curves:
+        mark(grid, dense(to_px(c)), 1)
+    x_, y_ = ax.get_xlim(), ax.get_ylim()                 # the zero lines (crosshair)
+    if min(x_) <= 0 <= max(x_):
+        mark(grid, dense(to_px([[0.0, y_[0]], [0.0, y_[1]]])), 1)
+    if min(y_) <= 0 <= max(y_):
+        mark(grid, dense(to_px([[x_[0], 0.0], [x_[1], 0.0]])), 1)
+
+    rr = np.arange(0.0, math.hypot(W, H), 3.0)            # rings around the centre, 3 px apart
+    th = np.linspace(0, 2 * np.pi, 32, endpoint=False)
+    out = []
+    for (name, xy, _), (w, h) in zip(labels, sizes):
+        a = to_px(xy)[0]
+        cx = (a[0] + rr[:, None] * np.cos(th + rr[:, None] * 0.05)).ravel()   # a slight twist per ring: no blind spokes
+        cy = (a[1] + rr[:, None] * np.sin(th + rr[:, None] * 0.05)).ravel()
+        x0 = np.floor(cx - w / 2).astype(int); x1 = np.ceil(cx + w / 2).astype(int)
+        y0 = np.floor(cy - h / 2).astype(int); y1 = np.ceil(cy + h / 2).astype(int)
+        inside = (x0 >= 2) & (y0 >= 2) & (x1 <= W - 3) & (y1 <= H - 3)
+        sat = np.pad(grid.cumsum(0).cumsum(1), ((1, 0), (1, 0)))
+        c0, c1, r0, r1 = (np.clip(v, 0, n) for v, n in ((x0, W), (x1, W), (y0, H), (y1, H)))
+        cnt = sat[r1, c1] - sat[r0, c1] - sat[r1, c0] + sat[r0, c0]
+        order = np.flatnonzero(inside & (cnt == 0))
+        chosen = None
+        for i in order:                                   # nearest free spot whose leader crosses no other name
+            ex, ey = min(max(a[0], x0[i]), x1[i]), min(max(a[1], y0[i]), y1[i])
+            seg = dense(np.array([a, (ex, ey)]), 1.0)[:-2]
+            xi, yi = np.clip(np.rint(seg[:, 0]).astype(int), 0, W - 1), np.clip(np.rint(seg[:, 1]).astype(int), 0, H - 1)
+            if len(seg) == 0 or not names[yi, xi].any():
+                chosen, free = i, True
+                break
+        if chosen is None:
+            if not allow_overlap:
+                return None
+            cand = np.flatnonzero(inside) if inside.any() else np.arange(len(cx))
+            chosen, free = cand[np.argmin(cnt[cand])], False      # least overlap (nearest among equals)
+        i = chosen
+        ex, ey = min(max(a[0], x0[i]), x1[i]), min(max(a[1], y0[i]), y1[i])
+        inbox = x0[i] <= a[0] <= x1[i] and y0[i] <= a[1] <= y1[i]
+        ys, xs = slice(max(0, y0[i]), min(H, y1[i] + 1)), slice(max(0, x0[i]), min(W, x1[i] + 1))
+        grid[ys, xs] = True
+        names[ys, xs] = True
+        if not inbox:
+            mark(grid, dense(np.array([a, (ex, ey)])), 1)        # later names keep off this leader line
+        out.append((float(cx[i]), float(cy[i]), None if inbox else float(ex), None if inbox else float(ey), free))
+    return out
+
+
 CHI2_90 = -2.0 * math.log(0.10)           # chi-square quantile (2 degrees of freedom, 90%) = 4.605
 
 
@@ -144,13 +289,15 @@ def label_loadings(res):
 
 
 def make_figures(res):
-    """Render every PCA figure with matplotlib. Returns [{id, title, caption, formula, png}]."""
+    """Render every PCA figure with matplotlib. Returns [{id, title, caption, formula, formula_png, png, pdf}]."""
     import matplotlib
     matplotlib.use("Agg")
     from matplotlib.figure import Figure
     from matplotlib.lines import Line2D
     from matplotlib.ticker import MaxNLocator
     nc = res["n_components"]
+    AX = str(res.get("axis") or "PC")          # "PC" for PCA, "z" for the autoencoder latent axes
+    AXNAME = "Principal component" if AX == "PC" else "Latent axis"
     n_lab = max(0, int(res.get("n_labels", 12)))
     ev = [100.0 * e for e in res["explained"]]
     scores = np.asarray(res["scores"], float)
@@ -163,9 +310,8 @@ def make_figures(res):
     glabels += ["(unlabeled)"] * (n - len(glabels))
     groups = list(dict.fromkeys(glabels))
     multi = len(groups) > 1
-    by_shape = 1 < len(groups) <= len(MARKERS)               # a different marker per label only while it stays readable
-    gmark = {g: (MARKERS[k] if by_shape else "o") for k, g in enumerate(groups)}
-    gcol = {g: PAL[k % len(PAL)] for k, g in enumerate(groups)}      # colours repeat beyond 8 labels
+    gmark = {g: style_marker(k) for k, g in enumerate(groups)}      # every label: its own colour and its own marker
+    gcol = {g: style_color(k) for k, g in enumerate(groups)}
 
     def fmz(x):                                           # integers without trailing ".0"
         x = float(x)
@@ -175,6 +321,11 @@ def make_figures(res):
         buf = io.BytesIO()
         fig.savefig(buf, format="png", dpi=_dpi_for(fig, hi=hi), bbox_inches="tight")
         return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+    def pdf(fig):
+        buf = io.BytesIO()
+        fig.savefig(buf, format="pdf", bbox_inches="tight")
+        return "data:application/pdf;base64," + base64.b64encode(buf.getvalue()).decode()
 
     def slab(i):                                          # short label: name + m/z
         return f"{_fmt(pn[i])} {fmz(mz[i])}" if pn[i] else fmz(mz[i])
@@ -188,22 +339,24 @@ def make_figures(res):
 
     out = []
 
-    def add(fid, title, caption, formula, fig, hi=120):
+    def add(fid, title, caption, formula, fig, hi=120, formula_png=None):
         out.append(dict(id=fid, title=title, caption=f"Figure {len(out) + 1}. {caption}",
-                        formula=formula, formula_png=_tex_png(formula), png=png(fig, hi)))
+                        formula=formula, formula_png=_tex_png(formula) if formula_png is None else formula_png,
+                        png=png(fig, hi), pdf=pdf(fig)))
 
     def ellipse90(ax, x, y, color, lw=1.4, zorder=2):
-        """Outline the 90% ellipse of a group of points (see :func:`ellipse_params`); False when it cannot be drawn.
-        Drawn as a line (no fill) so that the axes autoscale to include the whole ellipse."""
+        """Outline the 90% ellipse of a group of points (see :func:`ellipse_params`); None when it cannot be drawn,
+        else the (181, 2) outline. Drawn as a line (no fill) so that the axes autoscale to include the whole ellipse."""
         e = ellipse_params(x, y)
         if e is None:
-            return False
+            return None
         t_ = np.linspace(0, 2 * np.pi, 181)
         th = math.radians(e["angle_deg"])
         u, w = e["semi_major"] * np.cos(t_), e["semi_minor"] * np.sin(t_)
-        ax.plot(e["cx"] + u * math.cos(th) - w * math.sin(th), e["cy"] + u * math.sin(th) + w * math.cos(th),
-                color=color, lw=lw, zorder=zorder)
-        return True
+        xs_ = e["cx"] + u * math.cos(th) - w * math.sin(th)
+        ys_ = e["cy"] + u * math.sin(th) + w * math.cos(th)
+        ax.plot(xs_, ys_, color=color, lw=lw, zorder=zorder)
+        return np.column_stack([xs_, ys_])
 
     def sparse(ax, nx=5, ny=5):
         """Few, well-separated ticks on both axes."""
@@ -221,7 +374,7 @@ def make_figures(res):
         sparse(ax, 8, 5)
         ax.tick_params(labelsize=fs - 1)
         ax.set_xlabel("m/z", fontsize=fs)
-        ax.set_ylabel(f"PC{c + 1} Loadings ({ev[c]:.1f} %)", fontsize=fs)
+        ax.set_ylabel(f"{AX}{c + 1} Loadings ({ev[c]:.1f} %)", fontsize=fs)
 
     def label_sticks(pk, ax, c, fs=8):
         for i in np.argsort(-np.abs(comps[c]))[:n_lab]:
@@ -243,9 +396,9 @@ def make_figures(res):
         ax.plot(xs, ev, color=PAL[0], lw=1, marker="o", ms=9, label="per component")
         for x_, v_ in zip(xs, ev):
             ax.annotate(f"{v_:.1f}%", (x_, v_), textcoords="offset points", xytext=(0, 10), ha="center", fontsize=9)
-        ax.plot(xs, np.cumsum(ev), color=PAL[1], lw=1, marker="o", ms=6, label="cumulative")
-        ax.set_xticks(xs[::step], [f"PC{i}" for i in xs[::step]])
-        ax.set_xlabel("Principal component", fontsize=11)
+        ax.plot(xs, np.cumsum(ev), color=PAL[1], lw=1, marker="s", ms=6, label="cumulative")
+        ax.set_xticks(xs[::step], [f"{AX}{i}" for i in xs[::step]])
+        ax.set_xlabel(AXNAME, fontsize=11)
         ax.set_ylabel("Explained variance (%)", fontsize=11)
         ax.set_ylim(0, 112)
         ax.grid(alpha=0.3)
@@ -255,8 +408,8 @@ def make_figures(res):
             ax = axs[1]
             for q, g in enumerate(LL["groups"]):
                 ax.plot(xs, 100 * LL["share"][q], color=gcol[g], lw=1, marker=gmark[g], ms=8, label=g)
-            ax.set_xticks(xs[::step], [f"PC{i}" for i in xs[::step]])
-            ax.set_xlabel("Principal component", fontsize=11)
+            ax.set_xticks(xs[::step], [f"{AX}{i}" for i in xs[::step]])
+            ax.set_xlabel(AXNAME, fontsize=11)
             ax.set_ylabel("Share of the label's separation (%)", fontsize=11)
             ax.set_ylim(0, 105)
             ax.grid(alpha=0.3)
@@ -273,66 +426,73 @@ def make_figures(res):
              r"$\mathrm{EV}_k = 100\,\lambda_k\,/\,\sum_l \lambda_l$  (%);   cumulative$_k = \sum_{l \leq k}\ \mathrm{EV}_l$",
              r"per label: $100\,\bar t_{gk}^2\ /\ \sum_l \bar t_{gl}^2$  ($\bar t_{gk}$ = mean score of label $g$ on PC $k$)"], fig)
 
-        # 2 - scores of every pair of PCs, all labels coloured, one 90% ellipse per label
-        drawn = 0
+        # 2 - scores of every pair of PCs: one independent full-size figure per pair, stacked vertically
         if nc >= 2:
-            t = "Scores by PC pair"
             kk = min(nc, 10)
             pairs = [(a, b) for a in range(kk) for b in range(a + 1, kk)]
-            ncol = 3
-            nrow = -(-len(pairs) // ncol)
-            fig = Figure(figsize=(7.0 * ncol + 1.8, 6.0 * nrow + 0.8), layout="constrained")
-            axs = fig.subplots(nrow, ncol, squeeze=False)
-            for q in range(nrow * ncol):
-                ax = axs[q // ncol][q % ncol]
-                if q >= len(pairs):
-                    ax.set_visible(False)
-                    continue
-                a, b = pairs[q]
+            scores_formula = [
+                r"$t_i = (t_{i1},\ldots,t_{iK}) = z_i V$  (scores)",
+                r"ellipse of a group: $(t - \bar t)^T S^{-1} (t - \bar t) \leq \chi^2_{2,\,0.90}$",
+                r"$\bar t$, $S$ = mean and covariance of the group's two scores;  $\chi^2_{2,\,0.90} = -2\ln 0.10 \approx 4.61$",
+            ]
+            scores_fpng = _tex_png(scores_formula)
+            for a, b in pairs:
+                t = f"Scores: {AX}{a + 1} vs {AX}{b + 1}"
+                fig = Figure(figsize=(9.5, 6.8), layout="constrained")
+                ax = fig.add_subplot()
+                curves = []
+                drawn = 0
                 for g in groups:
                     ii = [i for i in range(n) if glabels[i] == g]
-                    if g != "(unlabeled)" and ellipse90(ax, scores[ii, a], scores[ii, b], gcol[g]):
+                    cur = ellipse90(ax, scores[ii, a], scores[ii, b], gcol[g]) if g != "(unlabeled)" else None
+                    if cur is not None:
                         drawn += 1
-                    ax.scatter(scores[ii, a], scores[ii, b], s=38, color=gcol[g], marker=gmark[g], edgecolor="white", lw=0.4, zorder=3)
+                        curves.append(cur)
+                    ax.scatter(scores[ii, a], scores[ii, b], s=46, color=gcol[g], marker=gmark[g], edgecolor="white", lw=0.5, zorder=3)
                 ax.axhline(0, color="#222", lw=0.8); ax.axvline(0, color="#222", lw=0.8)
-                sparse(ax, 5, 5)
-                ax.tick_params(labelsize=9)
-                ax.set_xlabel(f"PC{a + 1} Scores ({ev[a]:.1f} %)", fontsize=10)
-                ax.set_ylabel(f"PC{b + 1} Scores ({ev[b]:.1f} %)", fontsize=10)
-            if multi and len(groups) <= 14:
-                fig.legend(handles=[Line2D([], [], marker=gmark[g], ls="", color=gcol[g], label=g) for g in groups],
-                           title="label", loc="outside right upper", fontsize=9)
-            fig.suptitle(t, fontweight="bold", fontsize=14)
-            pk3 = _Packer(fig)                              # the label (group) name at the centre of its files in every panel
-            for q, (a, b) in enumerate(pairs):
-                for g in groups:
-                    if g != "(unlabeled)":
-                        ii = [i for i in range(n) if glabels[i] == g]
-                        pk3.put(axs[q // ncol][q % ncol], (scores[ii, a].mean(), scores[ii, b].mean()), g, fs=8, color=gcol[g],
-                                cands=[(0, 7), (0, -7), (9, 0), (-9, 0)] + _CANDS)
-            add("scores", t, f"One panel per pair of PCs ({'the first %d of %d PCs' % (kk, nc) if kk < nc else 'all PCs'}); x = the lower PC, y = the higher PC. "
-                "One dot per file, coloured by its label, and every label is named at the centre of its files in every panel. "
-                "The outlined ellipse around each label group is its 90% confidence ellipse, drawn from that group's own spread. "
-                "An ellipse needs at least 3 files. With 6 or fewer files in a group every one of "
-                "them always lies inside, so there the ellipse shows where the group sits and whether groups overlap, not outliers. "
-                + ("No labels were given, so no ellipse is drawn: type a label (group) for each file to get one. " if all(g == "(unlabeled)" for g in glabels)
-                   else "No labelled group has 3 or more files here, so no ellipse is drawn. " if not drawn
-                   else "Files without a label have no ellipse. " if "(unlabeled)" in glabels else "")
-                + ("Colours repeat when there are more than 8 labels. " if len(groups) > len(PAL) else "")
-                + "Names that would overlap another name in a panel are left out of that panel.",
-                [r"$t_i = (t_{i1},\ldots,t_{iK}) = z_i V$  (scores)",
-                 r"ellipse of a group: $(t - \bar t)^T S^{-1} (t - \bar t) \leq \chi^2_{2,\,0.90}$",
-                 r"$\bar t$, $S$ = mean and covariance of the group's two scores;  $\chi^2_{2,\,0.90} = -2\ln 0.10 \approx 4.61$"], fig)
+                sparse(ax, 6, 6)
+                ax.tick_params(labelsize=10)
+                ax.set_xlabel(f"{AX}{a + 1} Scores ({ev[a]:.1f} %)", fontsize=11)
+                ax.set_ylabel(f"{AX}{b + 1} Scores ({ev[b]:.1f} %)", fontsize=11)
+                ax.set_title(t, fontweight="bold", fontsize=13)
+                if multi and len(groups) <= 14:
+                    fig.legend(handles=[Line2D([], [], marker=gmark[g], ls="", color=gcol[g], label=g) for g in groups],
+                               title="label", loc="outside right upper", fontsize=9)
+                fig.draw_without_rendering()                # final layout, then frozen so pixel positions stay valid
+                fig.set_layout_engine("none")
+                labs = [(g, (float(scores[[i for i in range(n) if glabels[i] == g], a].mean()),
+                             float(scores[[i for i in range(n) if glabels[i] == g], b].mean())), gcol[g])
+                        for g in groups if g != "(unlabeled)"]
+                crowded, widened = place_group_names(fig, ax, labs, scores[:, [a, b]], curves, fs=9)
+                add(f"scores_pc{a + 1}_pc{b + 1}", t,
+                    f"Scores of {AX}{a + 1} ({ev[a]:.1f} %) vs {AX}{b + 1} ({ev[b]:.1f} %). "
+                    "One dot per file, coloured by its label (every label has its own colour and marker). Every label is named "
+                    "in free space next to its files: the name never covers a dot, an ellipse, a zero line or another name, and a thin grey line "
+                    "runs from the name to the centre (mean) of that label's files, marked with a small grey dot. "
+                    "The outlined ellipse around each label group is its 90% confidence ellipse, drawn from that group's own spread. "
+                    "An ellipse needs at least 3 files. With 6 or fewer files in a group every one of "
+                    "them always lies inside, so there the ellipse shows where the group sits and whether groups overlap, not outliers. "
+                    + ("No labels were given, so no ellipse is drawn: type a label (group) for each file to get one. " if all(g == "(unlabeled)" for g in glabels)
+                       else "No labelled group has 3 or more files here, so no ellipse is drawn. " if not drawn
+                       else "Files without a label have no ellipse. " if "(unlabeled)" in glabels else "")
+                    + ("The axes were widened to make room for the names. " if widened else "")
+                    + (f"In {crowded} case(s) there was no free spot even then, so that name overlaps as little as possible." if crowded else ""),
+                    scores_formula, fig, formula_png=scores_fpng)
 
-        # 3 - for every PC: scores of all files as a dot plot (left) next to its loadings as a stick spectrum (right)
-        t = "Scores and loadings per PC"
+        # 3 - for every PC: one independent figure with scores (left) next to loadings stick spectrum (right)
         pos = {i: k_ + 1 for k_, i in enumerate(sorted(range(n), key=lambda i: groups.index(glabels[i])))}   # files grouped by label
-        fig = Figure(figsize=(40, 5.0 * nc + 0.8), layout="constrained")
-        gs = fig.add_gridspec(nc, 2, width_ratios=[1, 3.2])
-        sides, corner = [], []
         centres = [(np.mean([pos[i] for i in range(n) if glabels[i] == g]), g) for g in groups]
+        pcload_formula = [
+            r"left: points $(i,\ t_{ik})$ for every file $i$ (files ordered by label)",
+            r"right: sticks $(m_j,\ p_{kj})$ for every feature $j$,  $\|p_k\| = 1$",
+            r"score $t_{ik} = \sum_j z_{ij}\,p_{kj}$, so $p_{kj} > 0$ raises the score of files rich in $j$",
+        ]
+        pcload_fpng = _tex_png(pcload_formula)
         for c in range(nc):
-            a, b = fig.add_subplot(gs[c, 0]), fig.add_subplot(gs[c, 1])
+            t = f"{AX}{c + 1} scores & loadings"
+            fig = Figure(figsize=(18, 5.2), layout="constrained")
+            gs = fig.add_gridspec(1, 2, width_ratios=[1, 3.2])
+            a, b = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])
             for g in groups:
                 ii = [i for i in range(n) if glabels[i] == g]
                 xs_ = [pos[i] for i in ii]
@@ -345,8 +505,9 @@ def make_figures(res):
             a.set_xlim(0.3, n + 0.7)
             a.tick_params(labelsize=10)
             a.set_xlabel("Label", fontsize=11)
-            a.set_ylabel(f"PC{c + 1} Scores ({ev[c]:.1f} %)", fontsize=11)
+            a.set_ylabel(f"{AX}{c + 1} Scores ({ev[c]:.1f} %)", fontsize=11)
             stick_panel(b, c)
+            corner = []
             if LL is not None:                              # labels on the positive side of this PC top left, negative side bottom left
                 tb, z = LL["tbar"][:, c], LL["z"][:, c]
                 up = [q for q in np.argsort(-tb) if tb[q] > 0 and abs(z[q]) >= 0.5][:6]
@@ -357,38 +518,34 @@ def make_figures(res):
                 for j, q in enumerate(dn):
                     corner.append(b.text(0.012, 0.03 + 0.075 * j, LL["groups"][q], transform=b.transAxes, ha="left", va="bottom", fontsize=10,
                                          color=gcol[LL["groups"][q]], fontweight="bold"))
-            sides.append(b)
-        if multi and len(groups) <= 14:
-            fig.legend(handles=[Line2D([], [], marker=gmark[g], ls="", color=gcol[g], label=g) for g in groups],
-                       title="label", loc="outside right upper", fontsize=9)
-        fig.suptitle(t, fontweight="bold", fontsize=14)
-        pk = _Packer(fig)
-        pk.taken.extend(tx.get_window_extent(pk.r) for tx in corner)       # keep the m/z labels clear of the label names
-        for c, b in enumerate(sides):
+            if multi and len(groups) <= 14:
+                fig.legend(handles=[Line2D([], [], marker=gmark[g], ls="", color=gcol[g], label=g) for g in groups],
+                           title="label", loc="outside right upper", fontsize=9)
+            fig.suptitle(t, fontweight="bold", fontsize=13)
+            pk = _Packer(fig)
+            pk.taken.extend(tx.get_window_extent(pk.r) for tx in corner)       # keep the m/z labels clear of the label names
             label_sticks(pk, b, c)
-        add("pcloadings", t, "One row per PC, all PCs. Left: the PC score of every file (one dot each, files grouped under their label, "
-            "shaded bands mark the labels); dots above the zero line are on the positive side of the PC, dots below on the "
-            "negative side. Right: the loadings of that PC, one stick per m/z; sticks up are higher in files on the positive side, sticks down in files on the "
-            "negative side. "
-            + ("The label names in the corners of the right panel say which labels are on that side: labels named at the top sit on the positive side "
-               "(rich in the upward m/z), labels named at the bottom on the negative side (rich in the downward m/z); only labels whose mean score is at least "
-               "half a standard deviation from zero are named. " if LL is not None else "")
-            + f"The {n_lab} largest |loadings| of each PC are labelled with their m/z." + left_out(pk),
-            [r"left: points $(i,\ t_{ik})$ for every file $i$ (files ordered by label)",
-             r"right: sticks $(m_j,\ p_{kj})$ for every feature $j$,  $\|p_k\| = 1$",
-             r"score $t_{ik} = \sum_j z_{ij}\,p_{kj}$, so $p_{kj} > 0$ raises the score of files rich in $j$"], fig, hi=160)
+            add(f"pcloadings_pc{c + 1}", t, f"{AX}{c + 1} ({ev[c]:.1f} % variance). Left: the {AX}{c + 1} score of every file (one dot each, files grouped under their label, "
+                "shaded bands mark the labels); dots above the zero line are on the positive side of the PC, dots below on the "
+                "negative side. Right: the loadings of PC" + str(c + 1) + ", one stick per m/z; sticks up are higher in files on the positive side, sticks down in files on the "
+                "negative side. "
+                + ("The label names in the corners of the right panel say which labels are on that side: labels named at the top sit on the positive side "
+                   "(rich in the upward m/z), labels named at the bottom on the negative side (rich in the downward m/z); only labels whose mean score is at least "
+                   "half a standard deviation from zero are named. " if LL is not None else "")
+                + f"The {n_lab} largest |loadings| are labelled with their m/z." + left_out(pk),
+                pcload_formula, fig, hi=140, formula_png=pcload_fpng)
 
         # 4 - driving peaks across all PCs (dot plot)
         t = "Driving peaks"
         drivers = list(dict.fromkeys(int(j) for c in range(nc) for j in np.argsort(-np.abs(comps[c]))[:3]))
-        cmap = matplotlib.colormaps["tab20"]
         xs = np.arange(1, nc + 1)
         nb = max(1, len(drivers))
         bw = 0.8 / nb
         fig = Figure(figsize=(min(40.0, max(18.0, 3.6 * nc + 4)), 10))
         ax = fig.add_subplot()
-        for k_, i in enumerate(drivers):
-            ax.scatter(xs + (k_ - (nb - 1) / 2) * bw, comps[:, i], s=46, color=cmap(k_ % 20), edgecolor="white", lw=0.5, zorder=3)
+        for k_, i in enumerate(drivers):                  # every peak: its own colour and marker
+            ax.scatter(xs + (k_ - (nb - 1) / 2) * bw, comps[:, i], s=52, color=style_color(k_), marker=style_marker(k_),
+                       edgecolor="white", lw=0.5, zorder=3)
         for c in range(nc):                               # a band per PC so the columns of dots are clearly separated
             if c % 2 == 0:
                 ax.axvspan(c + 0.5, c + 1.5, color="#8a94a6", alpha=0.10, lw=0)
@@ -396,10 +553,10 @@ def make_figures(res):
         ax.set_xlim(0.5, nc + 0.5)
         ax.axhline(0, color="#999", lw=0.8)
         ax.grid(axis="y", alpha=0.3)
-        ax.set_xticks(xs, [f"PC{i}\n({ev[i - 1]:.1f}%)" for i in xs], fontsize=11)
+        ax.set_xticks(xs, [f"{AX}{i}\n({ev[i - 1]:.1f}%)" for i in xs], fontsize=11)
         lim = float(np.abs(comps[:, drivers]).max()) or 1.0
         ax.set_ylim(-1.7 * lim, 1.7 * lim)
-        ax.set_xlabel("Principal component (explained variance)\nDots: the 3 peaks with the largest |loading| on each PC, drawn on every PC", fontsize=11)
+        ax.set_xlabel(AXNAME + " (explained variance)\nDots: the 3 peaks with the largest |loading| on each PC, drawn on every PC", fontsize=11)
         ax.set_ylabel("Loading (eigenvector weight)", fontsize=12)
         ax.set_title(t, fontweight="bold", fontsize=14)
         fig.tight_layout()
@@ -410,7 +567,7 @@ def make_figures(res):
                 pk.put(ax, (c + 1 + (k_ - (nb - 1) / 2) * bw, h), slab(drivers[k_]), cands=[(0, 5)], fs=7,
                        rot=90, within="fig", down=bool(h < 0))
         add("drivers", t, f"How it is built: for every PC the 3 features with the largest absolute loading are taken "
-            f"and pooled into one set of {len(drivers)} driving peaks (each colour = one peak, no legend: every dot "
+            f"and pooled into one set of {len(drivers)} driving peaks (each peak has its own colour and marker, no legend: every dot "
             "carries the m/z of its peak). For each PC "
             "(x-axis) a column of dots shows the loading of every driving peak on that PC. A dot far from zero at PCk means "
             "the peak is a main driver of PCk; the sign shows the direction (positive = richer in subsamples with "
@@ -425,7 +582,7 @@ def make_figures(res):
         if LL is not None:
             G = len(LL["groups"])
             top_n = n_lab or 10
-            pcc = [PAL[c % len(PAL)] for c in range(nc)]
+            pcc = [style_color(c) for c in range(nc)]      # one colour per PC, never repeated
             norm_on, sqrt_on = str(res.get("normalize")) == "tic", bool(res.get("sqrt", True))
             unit_txt = ("\u221a(share of total ions)" if norm_on and sqrt_on else "share of total ions" if norm_on
                         else "\u221a(counts)" if sqrt_on else "counts")           # what one unit of d means for these settings
@@ -436,9 +593,9 @@ def make_figures(res):
             ax = fig.add_subplot()
             zmax = float(np.abs(LL["z"]).max()) or 1.0
             im = ax.imshow(LL["z"], cmap="RdBu_r", vmin=-zmax, vmax=zmax, aspect="auto")
-            ax.set_xticks(range(nc), [f"PC{c + 1}\n{ev[c]:.1f}%" for c in range(nc)], fontsize=10)
+            ax.set_xticks(range(nc), [f"{AX}{c + 1}\n{ev[c]:.1f}%" for c in range(nc)], fontsize=10)
             ax.set_yticks(range(G), [f"{g} (n={m})" for g, m in zip(LL["groups"], LL["n"])], fontsize=10)
-            ax.set_xlabel("Principal component (explained variance)", fontsize=11)
+            ax.set_xlabel(AXNAME + " (explained variance)", fontsize=11)
             ax.set_ylabel("Label", fontsize=11)
             if G * nc <= 150:
                 for r in range(G):
@@ -458,27 +615,27 @@ def make_figures(res):
                 [r"$\bar t_{gk} = \frac{1}{n_g}\sum_{i \in g} t_{ik}$   (mean score of label $g$ on PC $k$)",
                  r"cell $= \bar t_{gk}\ /\ \mathrm{SD}(t_{\cdot k})$"], fig)
 
-            # 6 - per label, the features that define it (dot plot of the magnitude), coloured by the PC that carries them
-            t = "Top loadings per label"
-            ncol = min(G, 2)
-            nrow = -(-G // ncol)
-            fig = Figure(figsize=(max(7.5, 0.6 * top_n + 3.0) * ncol + 2.0, 6.0 * nrow + 1.0), layout="constrained")
-            axs = fig.subplots(nrow, ncol, squeeze=False)
-            used = set()
-            for q in range(nrow * ncol):
-                ax = axs[q // ncol][q % ncol]
-                if q >= G:
-                    ax.set_visible(False)
-                    continue
+            # 6 - per label: one independent figure for each label's defining features, coloured by the PC that carries them
+            seen_ll = set()
+            for q in range(G):
+                g = LL["groups"][q]
+                slug = re.sub(r"[^a-z0-9]+", "_", g.lower()).strip("_")[:24] or str(q + 1)
+                fid = f"labelload_{slug}"
+                if fid in seen_ll:
+                    fid = f"{fid}_{q + 1}"
+                seen_ll.add(fid)
+                t = f"Top loadings: {g}" if len(g) <= 18 else f"Top loadings: {g[:17]}\u2026"
+                fig = Figure(figsize=(max(9.0, 0.65 * top_n + 3.2), 6.0), layout="constrained")
+                ax = fig.add_subplot()
                 d, parts = LL["d"][q], LL["parts"][q]
                 sel = np.argsort(-np.abs(d))[:top_n]                # largest first, left to right
                 main = np.argmax(np.abs(parts[:, sel]), axis=0)     # PC that carries most of each feature
                 for sgn, mk in ((1, "^"), (-1, "v")):
                     m_ = (d[sel] >= 0) if sgn > 0 else (d[sel] < 0)
                     if m_.any():
-                        ax.scatter(np.flatnonzero(m_), np.abs(d[sel])[m_], s=70, marker=mk, c=[pcc[c] for c in main[m_]],
+                        ax.scatter(np.flatnonzero(m_), np.abs(d[sel])[m_], s=76, marker=mk, c=[pcc[c] for c in main[m_]],
                                    edgecolor="white", lw=0.6, zorder=3)
-                used.update(int(c) for c in main)
+                used = sorted({int(c) for c in main})
                 for x_, j in enumerate(sel):                        # the plotted value on top of every dot
                     ax.annotate(f"{abs(d[j]):.3g}", (x_, abs(d[j])), textcoords="offset points", xytext=(0, 8), ha="center", fontsize=9)
                 ax.set_xticks(range(len(sel)), [slab(j) for j in sel], rotation=90, fontsize=10)
@@ -486,52 +643,50 @@ def make_figures(res):
                 ax.set_ylim(0, 1.2 * (float(np.abs(d[sel]).max()) or 1.0))
                 ax.grid(alpha=0.3)
                 top_pc = np.argsort(-LL["share"][q])[:2]
-                ax.set_title(f"{LL['groups'][q]} (n={LL['n'][q]}):  " + ", ".join(f"PC{c + 1} {100 * LL['share'][q, c]:.0f}%" for c in top_pc),
-                             fontsize=11, fontweight="bold")
+                ax.set_title(f"{g} (n={LL['n'][q]}):  " + ", ".join(f"{AX}{c + 1} {100 * LL['share'][q, c]:.0f}%" for c in top_pc),
+                             fontsize=12, fontweight="bold")
                 ax.set_xlabel("m/z of the peak", fontsize=10)
                 ax.set_ylabel(f"|label minus average file|  ({unit_txt})", fontsize=10)
                 ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
                 ax.tick_params(axis="y", labelsize=10)
-            fig.legend(handles=[Line2D([], [], marker="^", ls="", color="#555", label="richer than average"),
-                                Line2D([], [], marker="v", ls="", color="#555", label="poorer than average")]
-                       + [Line2D([], [], marker="o", ls="", color=pcc[c], label=f"mostly PC{c + 1}") for c in sorted(used)],
-                       title="dot", loc="outside right upper", fontsize=8)
-            # a worked example from the data itself: the strongest peak of the first label, term by term
-            g0, d0 = LL["groups"][0], LL["d"][0]
-            j0 = int(np.argmax(np.abs(d0)))
-            tb0, part0 = LL["tbar"][0], LL["parts"][0][:, j0]
-            big = [int(k) for k in np.argsort(-np.abs(part0))[:3]]
-            rest = float(part0.sum() - part0[big].sum())
-            ex_txt = " + ".join(f"PC{k + 1}: ({tb0[k]:+.3f} x {comps[k][j0]:+.3f})" for k in big) \
-                + (f" + ({rest:+.4f}) from the other PCs" if nc > 3 else "") + f" = {d0[j0]:+.4f}"
-            ex_tex = r"$d = " + " + ".join(rf"({tb0[k]:+.3f}\times{comps[k][j0]:+.3f})" for k in big) \
-                + (rf" + ({rest:+.4f})" if nc > 3 else "") + rf" = {d0[j0]:+.4f}$"
-            fig.suptitle(t, fontweight="bold", fontsize=13)
-            fig.supxlabel(r"dot height $= |d_{gj}|$,   $d_{gj} = \sum_{k}\ \bar t_{gk}\, p_{kj}$   "
-                          r"($\bar t_{gk}$ = mean score of label $g$ on PC $k$,  $p_{kj}$ = loading of m/z $j$ on PC $k$,  sum over all PCs)"
-                          f"\nunit of d: {unit_txt}   |   example, {g0}, m/z {fmz(mz[j0])}:  {ex_txt}",
-                          fontsize=10)
-            add("labelload", t, f"One panel per label. Each dot is one of the {top_n} features that most distinguish the label's average spectrum "
-                "from the average of all files, computed for each m/z separately; the number above a dot is its height. The height is the size (absolute value) of that difference, the highest dot is the most "
-                "characteristic peak. The triangle gives the sign: pointing up = richer in this label, pointing down = poorer. "
-                "The colour is the PC that carries most of the feature; a feature that sits on a PC that also separates the label "
-                "(see the heat map) is a real marker of it. The title gives the two PCs that carry most of the label's separation "
-                "(share of its squared distance from the average file). "
-                f"Unit: d is the label's average minus the all-file average of the pre-processed value of that m/z, i.e. in {unit_txt}"
-                + (" (the share of the file's ions that fall in that m/z bucket, square-rooted); " if norm_on and sqrt_on else "; ")
-                + "it has no other scale, so compare heights within a figure, not across runs with different settings. "
-                f"Worked example from your data, label '{g0}', m/z {fmz(mz[j0])}: {ex_txt}. "
-                "Because the model keeps the first PCs only, d is the PCA's own reconstruction of that difference; with every PC kept it equals "
-                "the plain difference of the two averages.",
-                [r"1. counts $c_{ij}$ of file $i$, feature $j$" + (r";  share $x_{ij} = c_{ij}\,/\,\sum_{j'} c_{ij'}$" if norm_on else "")
-                 + (r";  $x_{ij} \leftarrow \sqrt{x_{ij}}$" if sqrt_on else ""),
-                 r"2. mean-centre: $z_{ij} = x_{ij} - \bar x_j$,   $\bar x_j = \frac{1}{n}\sum_i x_{ij}$",
-                 r"3. PCA of $Z$: loadings $p_{kj}$ (unit length), scores $t_{ik} = \sum_j z_{ij}\,p_{kj}$",
-                 r"4. mean score of label $g$ ($n_g$ files): $\bar t_{gk} = \frac{1}{n_g}\sum_{i \in g} t_{ik}$",
-                 r"5. $d_{gj} = \sum_{k=1}^{K} \bar t_{gk}\, p_{kj}\ \approx\ \frac{1}{n_g}\sum_{i \in g} x_{ij} - \bar x_j$   (label average minus all-file average)",
-                 r"6. dot height $= |d_{gj}|$, triangle = sign of $d_{gj}$, colour = PC $k$ with the largest $|\bar t_{gk}\, p_{kj}|$",
-                 r"7. example: " + ex_tex,
-                 r"share of PC $k$ $= \bar t_{gk}^2\ /\ \sum_l \bar t_{gl}^2$"], fig)
+                fig.legend(handles=[Line2D([], [], marker="^", ls="", color="#555", label="richer than average"),
+                                    Line2D([], [], marker="v", ls="", color="#555", label="poorer than average")]
+                           + [Line2D([], [], marker="o", ls="", color=pcc[c], label=f"mostly {AX}{c + 1}") for c in used],
+                           title="dot", loc="outside right upper", fontsize=8.5)
+                # a worked example from the data itself: the strongest peak of this label, term by term
+                j0 = int(np.argmax(np.abs(d)))
+                tb0, part0 = LL["tbar"][q], parts[:, j0]
+                big = [int(k) for k in np.argsort(-np.abs(part0))[:3]]
+                rest = float(part0.sum() - part0[big].sum())
+                ex_txt = " + ".join(f"{AX}{k + 1}: ({tb0[k]:+.3f} x {comps[k][j0]:+.3f})" for k in big) \
+                    + (f" + ({rest:+.4f}) from the other PCs" if nc > 3 else "") + f" = {d[j0]:+.4f}"
+                ex_tex = r"$d = " + " + ".join(rf"({tb0[k]:+.3f}\times{comps[k][j0]:+.3f})" for k in big) \
+                    + (rf" + ({rest:+.4f})" if nc > 3 else "") + rf" = {d[j0]:+.4f}$"
+                fig.supxlabel(r"dot height $= |d_{gj}|$,   $d_{gj} = \sum_{k}\ \bar t_{gk}\, p_{kj}$   "
+                              r"($\bar t_{gk}$ = mean score of label $g$ on PC $k$,  $p_{kj}$ = loading of m/z $j$ on PC $k$,  sum over all PCs)"
+                              f"\nunit of d: {unit_txt}   |   example, {g}, m/z {fmz(mz[j0])}:  {ex_txt}",
+                              fontsize=9.5)
+                add(fid, t, f"Label '{g}' (n={LL['n'][q]}). Each dot is one of the {top_n} features that most distinguish this label's average spectrum "
+                    "from the average of all files, computed for each m/z separately; the number above a dot is its height. The height is the size (absolute value) of that difference, the highest dot is the most "
+                    "characteristic peak. The triangle gives the sign: pointing up = richer in this label, pointing down = poorer. "
+                    "The colour is the PC that carries most of the feature; a feature that sits on a PC that also separates the label "
+                    "(see the heat map) is a real marker of it. The title gives the two PCs that carry most of the label's separation "
+                    "(share of its squared distance from the average file). "
+                    f"Unit: d is the label's average minus the all-file average of the pre-processed value of that m/z, i.e. in {unit_txt}"
+                    + (" (the share of the file's ions that fall in that m/z bucket, square-rooted); " if norm_on and sqrt_on else "; ")
+                    + "it has no other scale, so compare heights within a figure, not across runs with different settings. "
+                    f"Worked example from your data, label '{g}', m/z {fmz(mz[j0])}: {ex_txt}. "
+                    "Because the model keeps the first PCs only, d is the PCA's own reconstruction of that difference; with every PC kept it equals "
+                    "the plain difference of the two averages.",
+                    [r"1. counts $c_{ij}$ of file $i$, feature $j$" + (r";  share $x_{ij} = c_{ij}\,/\,\sum_{j'} c_{ij'}$" if norm_on else "")
+                     + (r";  $x_{ij} \leftarrow \sqrt{x_{ij}}$" if sqrt_on else ""),
+                     r"2. mean-centre: $z_{ij} = x_{ij} - \bar x_j$,   $\bar x_j = \frac{1}{n}\sum_i x_{ij}$",
+                     r"3. PCA of $Z$: loadings $p_{kj}$ (unit length), scores $t_{ik} = \sum_j z_{ij}\,p_{kj}$",
+                     r"4. mean score of label $g$ ($n_g$ files): $\bar t_{gk} = \frac{1}{n_g}\sum_{i \in g} t_{ik}$",
+                     r"5. $d_{gj} = \sum_{k=1}^{K} \bar t_{gk}\, p_{kj}\ \approx\ \frac{1}{n_g}\sum_{i \in g} x_{ij} - \bar x_j$   (label average minus all-file average)",
+                     r"6. dot height $= |d_{gj}|$, triangle = sign of $d_{gj}$, colour = PC $k$ with the largest $|\bar t_{gk}\, p_{kj}|$",
+                     r"7. example: " + ex_tex,
+                     r"share of PC $k$ $= \bar t_{gk}^2\ /\ \sum_l \bar t_{gl}^2$"], fig)
     return out
 
 

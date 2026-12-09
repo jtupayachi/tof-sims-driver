@@ -67,16 +67,24 @@ written in plain language.
    m/z range; draw a box on the total image for a ROI spectrum (down to one pixel) and, with *+ ROI to PCA*,
    use that region as a sample of its own (a replicate of its sample) in the PCA tab; your own named peak
    windows persist in `user_peaks.json`.
-2. **PCA** — *All-peak PCA* (every m/z bin is a feature) and *Selected-peak PCA* (only the
-   files and m/z ticked in the All-peak PCA). Both give the same figures, in the style of published ToF-SIMS PCA
+2. **PCA** — three sub-tabs: *All-peak PCA* (every m/z bin is a feature), *Filtered files* (the same All-peak PCA
+   computed again on only the files left ticked in the All-peak biplot) and *Selected-peak PCA* (only the
+   files and m/z ticked in the All-peak PCA or the Filtered files tab). All give the same figures, in the style of published ToF-SIMS PCA
    plots (scores with outlined 90% ellipses and crosshairs, loadings as stick spectra labelled with their m/z):
    a scree plot (explained variance, plus per label how its separation is shared between the PCs); the scores of
    **every pair of PCs** with all labels coloured and named in every panel; **one row per PC** with the score of every
    file as a dot plot next to that PC's loading spectrum, the labels on its positive / negative side named in the
    corners; driving peaks; and, when files have labels, a label by PC heat map and a dot plot of the top loadings per
-   label. Only the All-peak PCA has the **interactive biplot** (files only, with the ellipses) and the
+   label. The All-peak PCA and Filtered files tabs have the **interactive biplot** (files only, with the ellipses) and the
    explorable **peak list** (search, sort, passing / ticked filters, CSV, loadings of every PC); the
    Selected-peak PCA has neither because its files and peaks are already chosen.
+   **Filtered files:** unticking a file in the All-peak biplot only hides it from that plot. *Run PCA on ticked files →
+   Filtered files* (or *Run PCA* in that tab) recomputes the PCA, with the All-peak settings, on only the ticked files
+   and their labels, so the scores, loadings and all figures change; the All-peak run is kept for comparison. The tab
+   lists the files used and those left out, and warns when the ticks changed after its last run. Each file's spectrum
+   is cached on the server after its first use, so a rerun only redoes the PCA and the figures. The Selected-peak PCA
+   has a *from* box to take its files and peaks from the All-peak PCA or from Filtered files (`POST /api/pca` with
+   `tab: "filtered"`; the export folder is `filtered_files_pca/`).
    The All-peak PCA has a **peak filter** (on by default): bins below the **NBR** limit (intensity ÷ strongest
    neighbouring bin, default 3) or the **TIC** limit (share of all ions of the chosen files, default 0.5 %) are removed
    before the PCA; files are still normalised by their full total. API: `filter_peaks`, `ratio_min`, `frac_min`.
@@ -88,7 +96,7 @@ written in plain language.
    are put into the parameter boxes; press *Run PCA* to use them for all files. The PC numbers belong to the A+B PCA, not to
    the later run on all files.
    **Sessions:** *Save session* (top of the tab) downloads one JSON file with the files and labels, settings,
-   ticks, biplot axes, peak-list filters and the results of both tabs, figures included. *Load session…* shows it all
+   ticks, biplot axes, peak-list filters and the results of all three tabs, figures included. *Load session…* shows it all
    again without recomputing. Files are validated before anything is shown (damaged, edited or foreign files are
    refused); samples missing on the server are flagged but the results still show. A session holds no raw data and is
    typically a few MB. It also holds the numbers behind every figure, including the raw ion counts.

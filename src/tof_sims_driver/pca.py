@@ -152,18 +152,13 @@ def selection_steps(st=None):
 
 # --------------------------------------------------------------------------- PCA
 
-def compute_pca(store, names, labels, ncomp, normalize, sqrt=True, mode="all",
-                bin_width=1.0, mass_max=MASS_MAX, peaks=None, figures=True,
-                ratio_min=RATIO_MIN, frac_min=FRAC_MIN, n_labels=N_LABELS, filter_peaks=False):
-    """PCA over subsample spectra. mode='all' uses the whole binned spectrum (every m/z bin) as
-    features; mode='mine' uses only the supplied peaks (list of {name, lo, hi}).
+def prepare_matrix(store, names, normalize="tic", sqrt=True, mode="all",
+                   bin_width=1.0, mass_max=MASS_MAX, peaks=None,
+                   ratio_min=RATIO_MIN, frac_min=FRAC_MIN, filter_peaks=False):
+    """Build and preprocess the (n_samples x p_kept) mean-centered spectral matrix.
 
-    With ``filter_peaks`` (All-peak PCA only) the bins failing the quality filter - intensity < `ratio_min` x
-    the strongest neighbouring bin (NBR) or < `frac_min` of the total ion count (TIC) - are removed before the
-    PCA. Normalisation still divides by each file's full total, so filtered and unfiltered runs are comparable.
-
-    `store` needs ``coarse_vector(name, width, mass_max)``, ``peak_counts(name, windows)`` and
-    ``total_ions(name)`` (see :class:`tof_sims_driver.store.Store`)."""
+    Shared by PCA and the nonlinear autoencoder + SHAP pipeline.
+    """
     mode = "mine" if str(mode).lower().startswith("mine") else "all"
     if mode == "mine":
         feats = [p for p in (peaks or []) if "lo" in p and "hi" in p]
@@ -181,13 +176,12 @@ def compute_pca(store, names, labels, ncomp, normalize, sqrt=True, mode="all",
         lo_arr, hi_arr = masses - bin_width / 2, masses + bin_width / 2
         feat_names = ["" for _ in range(X.shape[1])]
     n, p = X.shape
-    # peak-quality metrics on raw counts pooled over samples (before any normalisation)
     inten = X.sum(0)
     total_ions = float(sum(store.total_ions(nm) for nm in names)) or 1.0
-    frac = inten / total_ions                         # share of the total ion intensity
+    frac = inten / total_ions
     order = np.argsort(masses)
     so = inten[order]
-    nb_s = np.zeros_like(so)                          # strongest adjacent feature in m/z order
+    nb_s = np.zeros_like(so)
     if len(so) > 1:
         nb_s[1:] = so[:-1]
         nb_s[:-1] = np.maximum(nb_s[:-1], so[1:])
@@ -197,7 +191,7 @@ def compute_pca(store, names, labels, ncomp, normalize, sqrt=True, mode="all",
         ratio = np.where(nb > 0, inten / nb, np.where(inten > 0, np.inf, 0.0))
     passing = (ratio >= ratio_min) & (frac >= frac_min)
     n_pass = int(passing.sum())
-    s = X.sum(1, keepdims=True)                      # per-file total over every bin, taken before any filtering
+    s = X.sum(1, keepdims=True)
     s[s == 0] = 1.0
     filtered = bool(filter_peaks) and mode == "all"
     if filtered:
@@ -209,12 +203,12 @@ def compute_pca(store, names, labels, ncomp, normalize, sqrt=True, mode="all",
         feat_names = [feat_names[i] for i in np.flatnonzero(passing)]
         ratio, frac, inten = ratio[passing], frac[passing], inten[passing]
     n_filtered = p - X.shape[1]
-    raw = X.copy()                                   # raw ion counts, kept for the export
-    if normalize == "tic":                           # total-ion normalisation per sample
+    raw = X.copy()
+    if normalize == "tic":
         X = X / s
-    if sqrt:                                          # Yang et al.: square-root transform
+    if sqrt:
         X = np.sqrt(np.clip(X, 0.0, None))
-    keep = X.std(0) > 0                              # drop empty / constant features
+    keep = X.std(0) > 0
     Xk = X[:, keep]
     raw = raw[:, keep]
     if Xk.shape[1] == 0:
@@ -223,8 +217,40 @@ def compute_pca(store, names, labels, ncomp, normalize, sqrt=True, mode="all",
     masses, lo_arr, hi_arr = masses[keep], lo_arr[keep], hi_arr[keep]
     feat_names = [feat_names[i] for i in sel]
     ratio, frac, inten = ratio[keep], frac[keep], inten[keep]
-    Xk = Xk - Xk.mean(0)                             # mean centering (Yang et al.)
+    Xk = Xk - Xk.mean(0)
     center_check = float(np.abs(Xk.mean(0)).max())
+    return dict(
+        Xk=Xk, raw=raw, n=n, p=p, mode=mode,
+        masses=masses, lo_arr=lo_arr, hi_arr=hi_arr, feat_names=feat_names,
+        ratio=ratio, frac=frac, inten=inten, s=s,
+        filtered=filtered, n_filtered=n_filtered, n_pass=n_pass,
+        n_dropped=int(X.shape[1] - Xk.shape[1]), center_check=center_check,
+    )
+
+
+def compute_pca(store, names, labels, ncomp, normalize, sqrt=True, mode="all",
+                bin_width=1.0, mass_max=MASS_MAX, peaks=None, figures=True,
+                ratio_min=RATIO_MIN, frac_min=FRAC_MIN, n_labels=N_LABELS, filter_peaks=False):
+    """PCA over subsample spectra. mode='all' uses the whole binned spectrum (every m/z bin) as
+    features; mode='mine' uses only the supplied peaks (list of {name, lo, hi}).
+
+    With ``filter_peaks`` (All-peak PCA only) the bins failing the quality filter - intensity < `ratio_min` x
+    the strongest neighbouring bin (NBR) or < `frac_min` of the total ion count (TIC) - are removed before the
+    PCA. Normalisation still divides by each file's full total, so filtered and unfiltered runs are comparable.
+
+    `store` needs ``coarse_vector(name, width, mass_max)``, ``peak_counts(name, windows)`` and
+    ``total_ions(name)`` (see :class:`tof_sims_driver.store.Store`)."""
+    prep = prepare_matrix(store, names, normalize=normalize, sqrt=sqrt, mode=mode,
+                          bin_width=bin_width, mass_max=mass_max, peaks=peaks,
+                          ratio_min=ratio_min, frac_min=frac_min, filter_peaks=filter_peaks)
+    Xk = prep["Xk"]
+    raw = prep["raw"]
+    n, p, mode = prep["n"], prep["p"], prep["mode"]
+    masses, lo_arr, hi_arr = prep["masses"], prep["lo_arr"], prep["hi_arr"]
+    feat_names = prep["feat_names"]
+    ratio, frac, inten = prep["ratio"], prep["frac"], prep["inten"]
+    s, filtered, n_filtered, n_pass = prep["s"], prep["filtered"], prep["n_filtered"], prep["n_pass"]
+    center_check = prep["center_check"]
     ncomp = max(1, min(int(ncomp), Xk.shape[0] - 1, Xk.shape[1]))
     scores, evr, comps, backend = run_pca(Xk, ncomp)
     scores = np.asarray(scores, float)[:, :ncomp]
@@ -237,7 +263,7 @@ def compute_pca(store, names, labels, ncomp, normalize, sqrt=True, mode="all",
                           "name": feat_names[i], "ratio": _num(ratio[i]), "frac": float(frac[i])}
                          for i in idx])
     stats = dict(n=n, p=p,  bin=bin_width, mass_max=mass_max, n_pass=n_pass, normalize=normalize,
-                 sqrt=bool(sqrt), n_dropped=int(X.shape[1] - Xk.shape[1]), n_filtered=int(n_filtered),
+                 sqrt=bool(sqrt), n_dropped=prep["n_dropped"], n_filtered=int(n_filtered),
                  filter_peaks=filtered, p_kept=int(Xk.shape[1]),
                  center_check=center_check, K=int(ncomp), backend=backend.split(" (")[0],
                  ratio_min=ratio_min, frac_min=frac_min)

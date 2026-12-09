@@ -12,7 +12,7 @@
                             the part of it carried by each PC (the per-label dot-plot figure)
     label_pc_scores.csv     per label group: mean score and share of its separation on every PC (the label x PC heat map)
     files.csv, settings.json
-    figures/*.png           the figures
+    figures/*.pdf           the figures (vector PDF; falls back to .png for older saved sessions)
 
 so every picture can be redrawn in Excel, R or Python. Cells are written so a spreadsheet never runs them as formulas.
 """
@@ -29,10 +29,21 @@ import numpy as np
 
 from .figures import ellipse_params, label_loadings
 
-FOLDERS = {"all": "all_peak_pca", "mine": "selected_peak_pca"}
-TITLES = {"all": "All-peak PCA", "mine": "Selected-peak PCA"}
+FOLDERS = {"all": "all_peak_pca", "filtered": "filtered_files_pca", "mine": "selected_peak_pca",
+           "ae_all": "all_peak_autoencoder", "ae_filtered": "filtered_files_autoencoder", "ae_mine": "selected_peak_autoencoder"}
+TITLES = {"all": "All-peak PCA", "filtered": "Filtered files PCA", "mine": "Selected-peak PCA",
+          "ae_all": "All-peak autoencoder", "ae_filtered": "Filtered files autoencoder", "ae_mine": "Selected-peak autoencoder"}
+MODES = ("all", "mine")
+
+
+def tab_of(res):
+    """The tab a result belongs to: ``all``, ``filtered`` (the All-peak run again on the files left ticked) or ``mine``,
+    prefixed with ``ae_`` for an autoencoder + SHAP result."""
+    tab = "filtered" if res.get("tab") == "filtered" and res.get("mode") == "all" else res.get("mode")
+    return ("ae_" + str(tab)) if res.get("method") == "ae" else tab
 MAX_PNG_BYTES = 60 << 20
 _PNG = "data:image/png;base64,"
+_PDF = "data:application/pdf;base64,"
 
 
 def _num(x):
@@ -47,7 +58,7 @@ def validate_result(res):
     """Raise ValueError (with a plain message) unless `res` is a usable PCA result."""
     if not isinstance(res, dict):
         raise ValueError("a result is not an object")
-    if res.get("mode") not in FOLDERS:
+    if res.get("mode") not in MODES:
         raise ValueError("a result has no valid mode")
     names = res.get("names")
     if not isinstance(names, list) or not names or not all(isinstance(v, str) for v in names):
@@ -77,8 +88,17 @@ def validate_result(res):
     counts = res.get("counts")
     if counts is not None and (not isinstance(counts, list) or len(counts) != n or not all(_arr(r, p) for r in counts)):
         raise ValueError("the raw counts do not match")
+    max_b64 = MAX_PNG_BYTES * 4 // 3 + 64
     for f in res.get("figures") or []:
-        if not (isinstance(f, dict) and isinstance(f.get("png"), str) and f["png"].startswith(_PNG) and len(f["png"]) < MAX_PNG_BYTES * 4 // 3 + 64):
+        if not isinstance(f, dict):
+            raise ValueError("a figure is not a valid image")
+        has_pdf = "pdf" in f and f["pdf"] is not None
+        has_png = "png" in f and f["png"] is not None
+        if not (has_pdf or has_png):
+            raise ValueError("a figure is not a valid image")
+        if has_pdf and not (isinstance(f["pdf"], str) and f["pdf"].startswith(_PDF) and len(f["pdf"]) < max_b64):
+            raise ValueError("a figure is not a valid PDF")
+        if has_png and not (isinstance(f["png"], str) and f["png"].startswith(_PNG) and len(f["png"]) < max_b64):
             raise ValueError("a figure is not a valid image")
 
 
@@ -170,7 +190,7 @@ def _settings(res):
     keys = ("mode", "backend", "bin", "normalize", "sqrt", "n_components", "n_features", "ratio_min", "frac_min", "filter_peaks", "n_bins", "n_filtered", "mean_centered")
     d = {k: res[k] for k in keys if k in res}
     d["n_files"] = len(res["names"])
-    d["tab"] = TITLES[res["mode"]]
+    d["tab"] = TITLES[tab_of(res)]
     d["has_raw_counts"] = res.get("counts") is not None
     return json.dumps(d, indent=1)
 
@@ -203,7 +223,7 @@ Each folder is one PCA. Every file is plain CSV (comma separated, one header row
   files.csv               the files in the order of the rows above, with your label for each and its total ion count. When the
                           peak filter was on, norm_total is the file's count over every bin (before filtering).
   settings.json           the settings of the run.
-  figures/                the figures as images.
+  figures/                the figures as vector PDF files (or PNG for older saved sessions).
 
 To redo the PCA from counts_raw.csv:
     X = counts_raw (files x features)
@@ -216,12 +236,12 @@ PC signs can differ between programs; the shape of the result does not.
 
 
 def results_zip(results, name=""):
-    """Zip (as bytes) of the tables, settings and figures of one or two PCA results; see the module docstring."""
+    """Zip (as bytes) of the tables, settings and figures of up to six results (one per PCA / autoencoder tab)."""
     results = [r for r in results if r]
     if not results:
         raise ValueError("nothing to export: there is no result")
-    modes = [r.get("mode") for r in results]
-    if len(set(modes)) != len(modes):
+    tabs = [tab_of(r) if isinstance(r, dict) else None for r in results]
+    if len(set(tabs)) != len(tabs):
         raise ValueError("two results of the same PCA tab")
     from . import __version__
     buf = io.BytesIO()
@@ -229,14 +249,18 @@ def results_zip(results, name=""):
         notes = []
         for res in results:
             validate_result(res)
-            folder = FOLDERS[res["mode"]]
+            folder = FOLDERS[tab_of(res)]
             for fname, text in tables(res).items():
                 z.writestr(f"{folder}/{fname}", text)
             if res.get("counts") is None:
-                notes.append(f"{TITLES[res['mode']]}: no raw counts (it was saved before they were included)")
+                notes.append(f"{TITLES[tab_of(res)]}: no raw counts (it was saved before they were included)")
             z.writestr(f"{folder}/settings.json", _settings(res))
             for i, f in enumerate(res.get("figures") or [], 1):
-                z.writestr(f"{folder}/figures/{i:02d}_{_slug(f.get('id') or f.get('title'))}.png", base64.b64decode(f["png"][len(_PNG):]))
+                slug = _slug(f.get("id") or f.get("title"))
+                if f.get("pdf"):
+                    z.writestr(f"{folder}/figures/{i:02d}_{slug}.pdf", base64.b64decode(f["pdf"][len(_PDF):]))
+                else:
+                    z.writestr(f"{folder}/figures/{i:02d}_{slug}.png", base64.b64decode(f["png"][len(_PNG):]))
         z.writestr("README.txt", README.format(
             title=(str(name).strip()[:80] + "\n") if str(name).strip() else "", when=time.strftime("%Y-%m-%d %H:%M"), version=__version__,
             counts_note=("\n                          Note: " + "; ".join(notes) + ".") if notes else ""))

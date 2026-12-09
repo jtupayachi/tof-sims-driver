@@ -36,8 +36,9 @@ def test_zip_contents(res):
     base = "all_peak_pca/"
     for f in ("counts_raw.csv", "scores.csv", "loadings.csv", "explained_variance.csv", "ellipses_90.csv", "files.csv", "settings.json"):
         assert base + f in names
-    assert [n for n in names if n.startswith(base + "figures/")] == [base + f"figures/0{i}_{f['id']}.png" for i, f in enumerate(res["figures"], 1)]
-    assert z.read(base + "figures/01_scree.png")[:8] == b"\x89PNG\r\n\x1a\n"
+    assert [n for n in names if n.startswith(base + "figures/")] == [base + f"figures/{i:02d}_{f['id']}.pdf" for i, f in enumerate(res["figures"], 1)]
+    assert z.read(base + "figures/01_scree.pdf")[:5] == b"%PDF-"
+    assert z.read(base + "figures/02_scores_pc1_pc2.pdf")[:5] == b"%PDF-"
     assert "my run" in z.read("README.txt").decode()
     counts = read(z, base + "counts_raw.csv")
     assert len(counts) == 9 and len(counts[0]) == res["n_features"] + 1 and counts[1][0] == res["names"][0]
@@ -101,7 +102,7 @@ def test_spreadsheet_formulas_are_neutralised(res):
 
 @pytest.mark.parametrize("change", [
     {"scores": [[1.0]]}, {"comps": [[1.0]]}, {"mode": "x"}, {"names": []}, {"counts": [[1, 2]]}, {"peak_ratio": ["a"] * 60},
-    {"figures": [{"png": "javascript:alert(1)"}]}, {"explained": ["1"]}, {"n_components": 0}])
+    {"figures": [{"png": "javascript:alert(1)"}]}, {"figures": [{"pdf": "javascript:alert(1)"}]}, {"explained": ["1"]}, {"n_components": 0}])
 def test_invalid_results_are_refused(res, change):
     with pytest.raises(ValueError):
         validate_result(dict(res, **change))
@@ -114,3 +115,13 @@ def test_nothing_to_export_and_duplicate_tabs(res):
         results_zip([])
     with pytest.raises(ValueError):
         results_zip([res, res])
+
+
+def test_filtered_files_result_gets_its_own_folder(res):
+    flt = dict(res, tab="filtered", names=res["names"], labels=res["labels"])
+    z = zipfile.ZipFile(io.BytesIO(results_zip([res, flt])))
+    names = z.namelist()
+    assert "all_peak_pca/scores.csv" in names and "filtered_files_pca/scores.csv" in names
+    assert json.loads(z.read("filtered_files_pca/settings.json"))["tab"] == "Filtered files PCA"
+    with pytest.raises(ValueError):
+        results_zip([flt, dict(flt)])

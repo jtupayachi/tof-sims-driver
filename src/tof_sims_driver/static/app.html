@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TOF-SIMS browser</title>
+<title>TOF-SIMS driver</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Roboto:wght@400;500;700&display=swap">
 <script src="/plotly.js"></script>
 <style>
   :root{--ink:#1c2330;--mut:#6b7585;--line:#dde1e8;--bg:#f4f6f9;--card:#fff;--acc:#2b6cb0;--acc2:#1e4e8c;--ok:#2f855a;--bad:#c53030}
@@ -89,62 +91,263 @@
   .fdoc{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:0 0 10px;background:#fbfcfe}
   .fdoc img{max-width:100%;height:auto;margin-top:4px}
 </style>
+<style id="md3">
+  /* ---- Material Design 3 theme: one consistent style for every control ---- */
+  :root{
+    --md-primary:#0b57d0;--md-on-primary:#fff;--md-primary-container:#d3e3fd;--md-on-primary-container:#041e49;
+    --md-surface:#fff;--md-surface-dim:#f8fafd;--md-surface-container:#f0f4f9;--md-on-surface:#1f1f1f;--md-on-surface-variant:#444746;
+    --md-outline:#747775;--md-outline-variant:#c4c7c5;--md-error:#b3261e;--md-success:#146c2e;
+    --md-shadow-1:0 1px 2px rgba(0,0,0,.18),0 1px 3px 1px rgba(0,0,0,.08);
+    --md-shadow-2:0 1px 2px rgba(0,0,0,.2),0 2px 6px 2px rgba(0,0,0,.1);
+    --md-h:36px;--md-h-sm:30px;
+    --ink:var(--md-on-surface);--mut:var(--md-on-surface-variant);--line:var(--md-outline-variant);--bg:var(--md-surface-dim);
+    --acc:var(--md-primary);--acc2:#0842a0;--ok:var(--md-success);--bad:var(--md-error)
+  }
+  body{font:14px/1.5 Roboto,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;letter-spacing:.1px;background:var(--md-surface-dim)}
+  h2{font-size:22px;font-weight:400} h3{font-size:16px;font-weight:500;margin:0 0 10px}
+
+  /* top app bar + primary tabs */
+  .topbar{height:56px;align-items:stretch;padding:0 16px;gap:24px;background:var(--md-surface);box-shadow:var(--md-shadow-1)}
+  .brand{display:flex;align-items:center;padding:0;color:var(--md-primary);font-size:20px;font-weight:500;letter-spacing:.5px}
+  .tabs{gap:0;align-items:stretch}
+  .tabs button{height:100%;padding:0 20px;border:0;border-radius:0;background:transparent;color:var(--md-on-surface-variant);
+    font-size:14px;font-weight:500;letter-spacing:.1px;position:relative}
+  .tabs button:hover{background:rgba(11,87,208,.06);color:var(--md-on-surface)}
+  .tabs button.on{background:transparent;color:var(--md-primary);font-weight:500}
+  .tabs button.on::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--md-primary)}
+
+  /* toolbars / action bars */
+  .toolbar{top:56px;gap:12px 16px;align-items:flex-end;padding:10px 16px 12px;background:var(--md-surface);border-bottom:0;box-shadow:0 1px 0 var(--md-outline-variant)}
+  .sessbar{gap:12px;padding:10px 16px;border:0;border-radius:12px;background:var(--md-surface);box-shadow:var(--md-shadow-1)}
+  .toolbar>.muted,.toolbar>span[id$="status"]{align-self:center;font-size:13px}
+
+  /* labelled fields: caption above the control (outlined text-field look) */
+  label:has(>select),label:has(>input:not([type=checkbox]):not([type=radio]):not([type=file])){
+    display:inline-flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:var(--md-on-surface-variant);letter-spacing:.4px}
+  .params{gap:10px 14px}
+  .params>label{font-size:13px;font-weight:500;color:var(--md-on-surface-variant)}
+
+  /* text fields and selects */
+  select,input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]){
+    height:var(--md-h);padding:0 12px;border:1px solid var(--md-outline);border-radius:8px;background:var(--md-surface);
+    color:var(--md-on-surface);font:14px Roboto,"Segoe UI",system-ui,sans-serif;letter-spacing:.1px;
+    transition:border-color .15s,box-shadow .15s;outline:none}
+  select{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;
+    background:var(--md-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24'%3E%3Cpath fill='%23444746' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 8px center}
+  select:hover,input:not([type=checkbox]):not([type=radio]):hover{border-color:var(--md-on-surface)}
+  select:focus,input:not([type=checkbox]):not([type=radio]):focus{border-color:var(--md-primary);box-shadow:inset 0 0 0 1px var(--md-primary)}
+  input::placeholder{color:#8e918f}
+  td input:not([type=checkbox]),td select{height:var(--md-h-sm)}
+
+  /* checkboxes / radios */
+  input[type=checkbox],input[type=radio]{width:18px;height:18px;margin:0;accent-color:var(--md-primary);cursor:pointer;vertical-align:middle}
+  label.inl{gap:8px;font-size:14px;font-weight:400;color:var(--md-on-surface);min-height:var(--md-h);cursor:pointer}
+
+  /* buttons: outlined (default), filled (.pri), small (.sm), error (.danger) */
+  button{height:var(--md-h);padding:0 18px;border:1px solid var(--md-outline);border-radius:20px;background:transparent;color:var(--md-primary);
+    font:500 14px Roboto,"Segoe UI",system-ui,sans-serif;letter-spacing:.1px;white-space:nowrap;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,box-shadow .15s,border-color .15s}
+  button:hover:not(:disabled){background:rgba(11,87,208,.08);border-color:var(--md-outline);color:var(--md-primary)}
+  button:focus-visible{outline:2px solid var(--md-primary);outline-offset:2px}
+  button:disabled{opacity:.38}
+  button.pri{background:var(--md-primary);border-color:var(--md-primary);color:var(--md-on-primary)}
+  button.pri:hover:not(:disabled){background:#0842a0;border-color:#0842a0;color:#fff;box-shadow:var(--md-shadow-1)}
+  button.sm{height:var(--md-h-sm);padding:0 14px;font-size:13px}
+  button.danger{color:var(--md-error)}
+  button.danger:hover:not(:disabled){background:rgba(179,38,30,.08);border-color:var(--md-error);color:var(--md-error)}
+  td button.sm{height:28px;padding:0 10px}
+
+  /* segmented buttons (polarity) */
+  .seg button{height:var(--md-h);border-radius:0;padding:0 16px;border-color:var(--md-outline);color:var(--md-on-surface)}
+  .seg button:first-child{border-radius:20px 0 0 20px} .seg button:last-child{border-radius:0 20px 20px 0}
+  .seg button.on{background:var(--md-primary-container);border-color:var(--md-outline);color:var(--md-on-primary-container)}
+  .seg button.on::before{content:"\2713";font-size:13px}
+
+  /* filter chips (PCA sub-tabs) */
+  .subtabs{gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .subtabs button{height:32px;padding:0 16px;border-radius:8px;background:var(--md-surface);color:var(--md-on-surface-variant);border-color:var(--md-outline)}
+  .subtabs button.on{background:var(--md-primary-container);border-color:var(--md-primary-container);color:var(--md-on-primary-container);font-weight:500}
+  .subtabs button.on::before{content:"\2713";font-size:13px}
+
+  /* cards, panels, surfaces */
+  .card{border:0;border-radius:12px;padding:16px;background:var(--md-surface);box-shadow:var(--md-shadow-1)}
+  #spec{border:0;border-radius:12px;box-shadow:var(--md-shadow-1)}
+  main{gap:16px;padding:16px}
+  .wrap{padding:16px}
+  .doc{border:0;border-radius:12px;box-shadow:var(--md-shadow-1)}
+  .docnav a{border-radius:20px;padding:8px 16px;font-weight:500;color:var(--md-on-surface-variant)}
+  .docnav a:hover{background:var(--md-primary-container);color:var(--md-on-primary-container)}
+  .drop{border:2px dashed var(--md-outline-variant);border-radius:12px;background:var(--md-surface-container)}
+  .drop.over{border-color:var(--md-primary);background:var(--md-primary-container);color:var(--md-on-primary-container)}
+  .bar{height:4px;border-radius:2px;background:var(--md-primary-container)}
+  .imgwrap canvas{border:0;border-radius:8px;box-shadow:var(--md-shadow-1)}
+  .grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;padding:0 16px 16px}
+  @media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+
+  /* data tables */
+  table{font-size:13.5px}
+  th{font-weight:500;color:var(--md-on-surface-variant);font-size:12.5px;letter-spacing:.3px}
+  td,th{padding:6px 8px;border-bottom:1px solid var(--md-outline-variant)}
+  tbody tr:hover td{background:rgba(11,87,208,.04)}
+  .tscroll,.ptwrap{border:1px solid var(--md-outline-variant);border-radius:8px}
+  .tscroll th,.ptable th{background:var(--md-surface-container)}
+
+  /* status chips */
+  .chip{border-radius:8px;padding:1px 8px;font-weight:500}
+  .muted{color:var(--md-on-surface-variant)}
+  a{color:var(--md-primary)}
+  details>summary{font-weight:500}
+
+  /* ---- layout system: every control is a captioned field; fields sit in rows or grids; buttons in button rows ---- */
+  .field{display:inline-flex;flex-direction:column;gap:4px;min-width:0}
+  .lbl{font-size:12px;font-weight:500;color:var(--md-on-surface-variant);letter-spacing:.4px;line-height:1.2;white-space:nowrap}
+  .field>select,.field>input{width:100%;min-width:120px}
+  .ctlrow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;margin-bottom:12px}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 12px}
+  .fgrid1,.fgrid2,.fgrid3{display:grid;gap:12px;margin-bottom:12px}
+  .fgrid1{grid-template-columns:1fr} .fgrid2{grid-template-columns:1fr 1fr} .fgrid3{grid-template-columns:1.4fr 1fr 1fr}
+  .fgrid1 .field,.fgrid2 .field,.fgrid3 .field{display:flex}
+  .hint{margin:0 0 8px;font-size:12.5px;line-height:1.45;color:var(--md-on-surface-variant)}
+  .hint:empty{display:none}
+  .sub{font-weight:400;font-size:13px}
+  .sec{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--md-outline-variant)}
+  .sec:last-of-type{border-bottom:0;margin-bottom:0}
+  .sec>h3{margin-bottom:12px}
+  .cardhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .cardhead h3{margin:0}
+  .listbox{overflow:auto;border:1px solid var(--md-outline-variant);border-radius:8px;padding:6px 8px;min-height:36px;font-size:13px;margin-bottom:4px;background:var(--md-surface)}
+  .runbar{display:flex;align-items:center;gap:16px;padding-top:16px;border-top:1px solid var(--md-outline-variant);margin-top:4px}
+  .runbar button.pri{flex:1;height:40px}
+  .status{margin-left:auto;align-self:center}
+  .card+.card,.main>.card{margin-bottom:16px}
+
+  /* the PCA / autoencoder panel: settings column on the left, results on the right */
+  .cols{display:grid;grid-template-columns:440px minmax(0,1fr);gap:16px;align-items:start}
+  .listbox table td{white-space:normal;overflow-wrap:anywhere}
+  .side{position:sticky;top:72px;max-height:calc(100vh - 88px);overflow:auto;border-radius:12px}
+  .main{min-width:0}
+  @media(max-width:1100px){.cols{grid-template-columns:1fr} .side{position:static;max-height:none}}
+
+  /* parameters: label column | control column, every control the same width */
+  .params{grid-template-columns:128px minmax(0,1fr);gap:10px 12px}
+  .params>select,.params>input:not([type=checkbox]){width:100% !important}
+  .params>label.inl{font-size:14px;font-weight:400;color:var(--md-on-surface);min-height:36px}
+
+  /* group tree (folders) */
+  .gtree details{border-bottom:1px solid var(--md-surface-container)}
+  .gtree summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 0;list-style:none;cursor:pointer}
+  .gtree summary::-webkit-details-marker{display:none}
+  .gtree summary::before{content:"\25B8";color:var(--md-on-surface-variant);font-size:11px;width:10px;transition:transform .15s}
+  .gtree details[open]>summary::before{transform:rotate(90deg)}
+  .gtree summary b{flex:1 1 160px;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+  .gtree summary .chip{font-size:11px;padding:0 6px}
+  .gtree summary button.gadd{height:24px;padding:0 10px;font-size:12px;margin-left:auto}
+  .gtree details>div{padding:2px 0 2px 26px !important;display:flex;align-items:center;gap:6px}
+  .gtree label.inl{min-height:28px;font-size:13px;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+  .filebox{display:flex;flex-wrap:wrap;gap:0 14px}
+  .filebox label.inl{min-height:28px;font-size:13px;margin:0 !important;white-space:normal;overflow-wrap:anywhere}
+
+  /* spectra tab */
+  .imgs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .imghead{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:30px;margin-bottom:6px;font-size:13px}
+  .imghead .muted{font-size:11.5px}
+  .imgwrap canvas{width:100% !important;height:auto;aspect-ratio:1}
+  .cap{max-width:none}
+
+  /* top bar: logo, tabs, session controls */
+  .brand{gap:10px;text-decoration:none;flex:0 0 auto}
+  .brand .logo{width:34px;height:34px;flex:0 0 34px}
+  .brand .bt{display:flex;align-items:baseline;gap:6px;line-height:1}
+  .brand .bt b{font-size:20px;font-weight:700;letter-spacing:.6px;color:var(--md-on-surface)}
+  .brand .bt i{font-family:"Dancing Script","Brush Script MT","Segoe Script","Lucida Handwriting",cursive;font-style:normal;font-weight:600;
+    font-size:19px;color:var(--md-primary);letter-spacing:0}
+  .tabs{flex:1 1 auto;min-width:0}
+  .sessnav{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  .sessnav input{width:170px;height:32px !important}
+  .sessnav button{height:32px}
+  .snack{position:fixed;left:50%;top:64px;transform:translate(-50%,-12px);max-width:min(860px,92vw);z-index:100;padding:10px 18px;
+    border-radius:8px;background:#303030;color:#f2f2f2;font-size:13.5px;box-shadow:var(--md-shadow-2);opacity:0;pointer-events:none;
+    transition:opacity .2s,transform .2s}
+  .snack.show{opacity:1;transform:translate(-50%,0)}
+  .snack.bad{background:var(--md-error);color:#fff}
+  .wrap{max-width:1760px}
+</style>
 </head>
 <body>
 <div class="topbar">
-  <span class="brand">TOF-SIMS</span>
-  <div class="tabs">
+  <a class="brand" href="#" title="TOF-SIMS driver">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="1" y="1" width="38" height="38" rx="10" fill="#0b57d0"/>
+      <path d="M7 31h26" stroke="#d3e3fd" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M10 31V22M14.5 31V12M19 31V25M23.5 31V8M28 31V18M32 31V27" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="23.5" cy="8" r="2.4" fill="#ffb86b"/>
+    </svg>
+    <span class="bt"><b>TOF-SIMS</b><i>driver</i></span>
+  </a>
+  <nav class="tabs">
     <button id="tabbtn_spectra" class="on" data-pane="spectra">Spectra &amp; 2D</button>
     <button id="tabbtn_stats" data-pane="stats">PCA</button>
+    <button id="tabbtn_ae" data-pane="ae">Autoencoder + SHAP</button>
     <button id="tabbtn_data" data-pane="data">Data</button>
     <button id="tabbtn_docs" data-pane="docs">Docs</button>
+  </nav>
+  <div class="sessnav" title="sessions hold everything: the spectra view, the ROIs and every PCA and autoencoder tab">
+    <input id="sess_name" placeholder="Session name">
+    <button id="sess_load" class="sm" title="load a saved session and show everything again">&#11014; Load</button>
+    <button id="sess_save" class="sm" title="download everything: spectra view, ROIs, every PCA and autoencoder tab (files, labels, settings, selections, results)">&#11015; Save</button>
+    <button id="sess_zip" class="sm pri" title="download the raw counts, scores, loadings / SHAP weights and ellipses of every tab as CSV tables, plus the figures, in one zip">&#11015; Export zip</button>
+    <input id="sess_file" type="file" accept=".json,application/json" style="display:none">
   </div>
 </div>
+<div id="sess_msg" class="snack" role="status"></div>
 
 <section id="pane_spectra" class="pane on">
 <div class="toolbar">
-  <span class="seg"><button id="pol_pos">Positive</button><button id="pol_neg">Negative</button><button id="pol_other" style="display:none">Other</button></span>
-  <label>Subsample <select id="sample" style="max-width:340px"></select></label>
-  <label>bin <select id="bin"><option value="0.01">0.01</option>
+  <div class="field"><span class="lbl">Polarity</span>
+    <span class="seg"><button id="pol_pos">Positive</button><button id="pol_neg">Negative</button><button id="pol_other" style="display:none">Other</button></span></div>
+  <div class="field"><span class="lbl">Subsample</span><select id="sample" style="width:auto;min-width:340px;max-width:640px"></select></div>
+  <div class="field"><span class="lbl">Bin width (u)</span><select id="bin"><option value="0.01">0.01</option>
      <option value="0.02" selected>0.02</option><option value="0.05">0.05</option>
-     <option value="0.1">0.10</option><option value="2">2.0</option></select> u</label>
-  <label id="spec_src_wrap" style="display:none" title="a sample with an .itax (or .ita) also has SurfaceLab's own stored spectrum">source
-    <select id="spec_src"><option value="events">ion events (.itm)</option><option value="stored">stored spectrum (.itax)</option></select></label>
-  <label class="inl"><input type="checkbox" id="show_user" checked> my peaks</label>
-  <span id="status" class="muted"></span>
+     <option value="0.1">0.10</option><option value="2">2.0</option></select></div>
+  <div class="field" id="spec_src_wrap" style="display:none" title="a sample with an .itax (or .ita) also has SurfaceLab's own stored spectrum"><span class="lbl">Source</span>
+    <select id="spec_src"><option value="events">ion events (.itm)</option><option value="stored">stored spectrum (.itax)</option></select></div>
+  <label class="inl"><input type="checkbox" id="show_user" checked> Show my peaks</label>
+  <span id="status" class="muted status"></span>
 </div>
 <main>
   <div id="spec"></div>
   <aside>
     <div class="card">
-      <h3>2D images <span class="muted" id="roi_state"></span></h3>
-      <div style="margin-bottom:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <select id="scale" title="intensity scale"><option>linear</option><option>sqrt</option><option>log</option></select>
-        <button id="clear_roi" class="sm" disabled>clear ROI</button>
-        <button id="roi_add" class="sm" title="use the selected region as a sample of its own (a replicate of this sample) in PCA">+ ROI to PCA</button>
-        <button id="reset_2d" class="sm">reset 2D</button>
+      <div class="cardhead"><h3>2D images</h3><span class="muted" id="roi_state"></span></div>
+      <div class="ctlrow">
+        <div class="field"><span class="lbl">Intensity scale</span>
+          <select id="scale" title="intensity scale"><option>linear</option><option>sqrt</option><option>log</option></select></div>
+        <span class="btnrow" style="margin:0">
+          <button id="clear_roi" class="sm" disabled>Clear ROI</button>
+          <button id="roi_add" class="sm" title="use the selected region as a sample of its own (a replicate of this sample) in PCA and the autoencoder">+ ROI to analysis</button>
+          <button id="reset_2d" class="sm">Reset 2D</button></span>
       </div>
       <div class="imgs">
-        <div class="imgwrap"><div><b>Total</b></div>
-          <canvas id="cv_total" width="128" height="128" style="width:210px" title="drag a box to select a region (ROI, down to 1 pixel)"></canvas>
+        <div class="imgwrap"><div class="imghead"><b>Total</b><span class="muted">drag a box = ROI</span></div>
+          <canvas id="cv_total" width="128" height="128" style="width:196px" title="drag a box to select a region (ROI, down to 1 pixel)"></canvas>
           <div class="cap" id="cap_total"></div></div>
-        <div class="imgwrap"><div><b>Selection</b>
+        <div class="imgwrap"><div class="imghead"><b>Selection</b>
             <button id="dl_sel" class="sm" title="download a high-resolution PNG of this image">⬇ PNG</button></div>
-          <canvas id="cv_sel" width="128" height="128" style="width:210px"></canvas>
+          <canvas id="cv_sel" width="128" height="128" style="width:196px"></canvas>
           <div class="cap" id="cap_sel"></div></div>
       </div>
     </div>
     <div class="card">
       <h3>My peaks</h3>
-      <details style="margin-bottom:8px"><summary>Add a peak</summary>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
-          <input id="pk_name" placeholder="name (optional)" style="width:120px">
-          <input id="pk_lo" type="number" step="0.001" placeholder="lo m/z" style="width:80px">
-          <input id="pk_hi" type="number" step="0.001" placeholder="hi m/z" style="width:80px">
-          <button id="pk_fill" class="sm" title="use the visible m/z range">from zoom</button>
-          <button id="pk_add" class="sm pri">add</button>
+      <details style="margin-bottom:10px"><summary>Add a peak</summary>
+        <div class="fgrid3" style="margin-top:10px">
+          <div class="field"><span class="lbl">Name (optional)</span><input id="pk_name" placeholder="e.g. C7H7+"></div>
+          <div class="field"><span class="lbl">From m/z</span><input id="pk_lo" type="number" step="0.001" placeholder="lo"></div>
+          <div class="field"><span class="lbl">To m/z</span><input id="pk_hi" type="number" step="0.001" placeholder="hi"></div>
         </div>
-        <div id="pk_msg" class="muted" style="margin-top:4px"></div>
+        <div class="btnrow"><button id="pk_fill" class="sm" title="use the visible m/z range">From zoom</button>
+          <button id="pk_add" class="sm pri">Add peak</button></div>
+        <div id="pk_msg" class="hint"></div>
       </details>
       <div class="peaklist"><table id="pk_table"><tbody></tbody></table></div>
     </div>
@@ -154,17 +357,15 @@
 
 <section id="pane_stats" class="pane">
   <div class="wrap">
-    <div class="sessbar">
-      <b>Session</b>
-      <input id="sess_name" placeholder="name (optional)" style="width:170px">
-      <button id="sess_save" class="sm" title="download everything in this tab: files, labels, settings, selections and all results">&#11015; Save session</button>
-      <button id="sess_load" class="sm" title="load a saved session and show its results again">&#11014; Load session&hellip;</button>
-      <button id="sess_zip" class="sm" title="download the raw counts, scores, loadings and ellipses as CSV tables, plus the figures, in one zip">&#11015; Export data (zip)</button>
-      <input id="sess_file" type="file" accept=".json,application/json" style="display:none">
-      <span id="sess_msg" class="muted"></span>
-    </div>
     <div id="pca_subtabs" class="subtabs"></div>
     <div id="pca_panels"></div>
+  </div>
+</section>
+
+<section id="pane_ae" class="pane">
+  <div class="wrap">
+    <div id="ae_subtabs" class="subtabs"></div>
+    <div id="ae_panels"></div>
   </div>
 </section>
 
@@ -176,17 +377,18 @@
         <div id="drop" class="drop">Drop <b>.itm</b> (ion events: PCA, 2D images) and <b>.itax</b> (stored spectrum) files here, or <a href="#" id="pick">browse</a>.
           <div style="font-size:12.5px;margin-top:4px">An .itm and an .itax with the <b>same file name</b> are joined into one sample, in either order.</div>
           <input id="file" type="file" multiple accept=".itm,.ita,.itax,.itmx" style="display:none"></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
-          <label>group label <input id="up_label" placeholder="e.g. my 6PPD" style="width:130px"></label>
-          <label>polarity <select id="up_pol"><option value="auto">auto (from name)</option><option value="pos">positive</option>
-            <option value="neg">negative</option><option value="other">other</option></select></label>
+        <div class="ctlrow" style="margin-top:12px">
+          <div class="field"><span class="lbl">Group label</span><input id="up_label" placeholder="e.g. my 6PPD" style="width:200px"></div>
+          <div class="field"><span class="lbl">Polarity</span><select id="up_pol"><option value="auto">auto (from name)</option><option value="pos">positive</option>
+            <option value="neg">negative</option><option value="other">other</option></select></div>
+          <span class="hint" style="align-self:center">Files that cannot be read (.itmx) or are already on the server are skipped before uploading.</span>
         </div>
         <table id="up_jobs" style="margin-top:10px"></table>
       </div>
       <div id="up_off" class="muted" style="display:none">Adding samples is turned off on this server.</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 8px">
-        <input id="smp_q" placeholder="filter samples" style="width:220px">
-        <button id="usr_del" class="sm danger" disabled>delete selected</button>
+      <div class="ctlrow" style="margin:16px 0 8px">
+        <div class="field"><span class="lbl">Filter samples</span><input id="smp_q" placeholder="name, label, polarity" style="width:260px"></div>
+        <button id="usr_del" class="sm danger" disabled>Delete selected</button>
       </div>
       <div class="tscroll" style="max-height:640px"><table id="smp_table"></table></div>
     </div>
@@ -559,11 +761,22 @@ $('reset_2d').onclick = reset2D;
 $('pk_add').onclick = addPeak;
 $('pk_fill').onclick = () => { $('pk_lo').value = lastX[0].toFixed(3); $('pk_hi').value = lastX[1].toFixed(3); };
 
-// ---- PCA tab ----------------------------------------
-// Two PCA runs (sub-tabs); every explanation is in the Docs tab.
+// ---- PCA and Autoencoder tabs ----------------------------------------
+// Both methods share one panel factory, so they have exactly the same controls. Each has three sub-tabs: All-peak,
+// Filtered files (the All-peak run again on only the files left ticked in its biplot) and Selected-peak.
+const METHODS = {
+  pca: {api: '/api/pca', keys: {all: 'p1', filt: 'pf', mine: 'p2'}, subtabs: 'pca_subtabs', panels: 'pca_panels',
+        ax: 'PC', run: 'Run PCA', what: 'PCA'},
+  ae:  {api: '/api/autoencoder', keys: {all: 'a1', filt: 'af', mine: 'a2'}, subtabs: 'ae_subtabs', panels: 'ae_panels',
+        ax: 'z', run: 'Run Autoencoder + SHAP', what: 'autoencoder'}};
 const PCA_VARIANTS = [
-  {key: 'p1', mode: 'all', tab: 'All-peak PCA'},
-  {key: 'p2', mode: 'mine', tab: 'Selected-peak PCA'}];
+  {key: 'p1', m: 'pca', mode: 'all', tab: 'All-peak PCA'},
+  {key: 'pf', m: 'pca', mode: 'all', tab: 'Filtered files', filtered: true},
+  {key: 'p2', m: 'pca', mode: 'mine', tab: 'Selected-peak PCA'},
+  {key: 'a1', m: 'ae', mode: 'all', tab: 'All-peak AE'},
+  {key: 'af', m: 'ae', mode: 'all', tab: 'Filtered files (AE)', label: 'Filtered files', filtered: true},
+  {key: 'a2', m: 'ae', mode: 'mine', tab: 'Selected-peak AE'}];
+const PCA_TAB_NAMES = Object.fromEntries(PCA_VARIANTS.map(v => [v.key, v.tab]));
 
 function toCsv(rows){ return rows.map(r => r.map(v => {
   const s = (v == null ? '' : String(v));
@@ -572,15 +785,40 @@ function toCsv(rows){ return rows.map(r => r.map(v => {
 const fmzjs = x => Number.isInteger(+x) ? String(+x) : (+x).toFixed(2);   // integers without decimals
 const escHtml = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
-// subsamples + peaks picked in the All-peak PCA; Selected-peak PCA runs on this selection
-let PCA_SELECTION = {samples: [], peaks: [], labels: {}};
-let PCA_REFRESH = null;                                 // set by Selected-peak PCA to redraw its summary
+// files + peaks ticked in each panel that has a biplot and a peak list (All-peak, Filtered files) of each method;
+// the Selected-peak run of a method uses the selection of the panel chosen in its "from" box (SEL_SRC[method])
+const emptySel = () => ({samples: [], peaks: [], labels: {}});
+const freshSels = () => ({p1: emptySel(), pf: emptySel(), a1: emptySel(), af: emptySel()});
+let PCA_SELS = freshSels();
+let SEL_SRC = {pca: 'p1', ae: 'a1'};
+const curSel = (m = 'pca') => PCA_SELS[SEL_SRC[m]] || emptySel();
+const PCA_REFRESH = [];                                 // redraw hooks run whenever a selection changes
+const refreshSel = () => PCA_REFRESH.forEach(f => f());
+const PCA_HOOKS = {pca: {}, ae: {}};                    // cross-panel actions (each Filtered files panel registers runFiltered)
+const PCA_LAST = {};                                    // last result per panel (Docs "your last run", Filtered files)
+function setSelSrc(m, k){
+  if (!(k in PCA_SELS)) return;
+  SEL_SRC[m] = k; const e = $(METHODS[m].keys.mine + '_src'); if (e) e.value = k;
+  refreshSel();
+}
 
-const GROUP_PAL = ['#2b6cb0', '#c53030', '#2f855a', '#b7791f', '#6b46c1', '#319795', '#d53f8c', '#718096'];
-function groupColors(labels){                           // label -> colour, ordered by first appearance
-  const seen = [], m = {};
-  labels.forEach(l => { const g = (l || '').trim() || '(unlabeled)'; if (!(g in m)){ m[g] = GROUP_PAL[seen.length % GROUP_PAL.length]; seen.push(g); } });
-  return {map: m, groups: seen};
+// Every label gets its own colour AND its own marker (same rule as figures.py style_color / style_marker): 12 hand-picked
+// colours, then new golden-angle hues that never repeat; 12 markers in turn. So no two labels ever look the same.
+const GROUP_PAL = ['#2b6cb0', '#c53030', '#2f855a', '#b7791f', '#6b46c1', '#319795', '#d53f8c', '#718096',
+  '#dd6b20', '#1a202c', '#8c4a2f', '#7cb518'];
+const GROUP_SYM = ['circle', 'square', 'triangle-up', 'diamond', 'triangle-down', 'cross', 'x', 'star', 'pentagon', 'hexagon',
+  'triangle-left', 'triangle-right'];                   // plotly names of figures.py MARKERS o s ^ D v P X * p h < >
+function styleColor(k){
+  if (k < GROUP_PAL.length) return GROUP_PAL[k];
+  const j = k - GROUP_PAL.length, h = (0.11 + j * 0.6180339887498949) % 1;
+  return 'hsl(' + (360 * h).toFixed(1) + ',70%,' + (j % 2 ? 50 : 36) + '%)';
+}
+const styleSymbol = k => GROUP_SYM[k % GROUP_SYM.length];
+function groupColors(labels){                           // label -> colour and marker, ordered by first appearance
+  const seen = [], m = {}, sym = {};
+  labels.forEach(l => { const g = (l || '').trim() || '(unlabeled)';
+    if (!(g in m)){ m[g] = styleColor(seen.length); sym[g] = styleSymbol(seen.length); seen.push(g); } });
+  return {map: m, sym, groups: seen};
 }
 function openInTab(dataUri){                            // data: URIs cannot be navigated to; go through a blob URL
   const w = window.open('', '_blank');
@@ -589,6 +827,7 @@ function openInTab(dataUri){                            // data: URIs cannot be 
 
 function makePca(v){
   const K = v.key + '_', P = id => $(K + id);
+  const M = METHODS[v.m], KA = M.keys.all, KF = M.keys.filt, AX = M.ax, isAE = v.m === 'ae';
   let rows = [], RES = null, MAG = [], MAXW = 1;
   let ixX = 0, ixY = 1, incFiles = new Set(), incPeaks = new Set();
   const PT = {q: '', pass: false, ticked: false, key: 'mag', dir: -1};    // peak-list filter / sort state
@@ -597,88 +836,116 @@ function makePca(v){
   const okFrac = i => RES.peak_frac[i] >= (RES.frac_min ?? FRAC_MIN);
   const peakLabel = i => RES.peak_names[i] || ('m/z ' + fmzjs(RES.peak_mz[i]));
   const show = i => sub(peakLabel(i));                    // C_3H_7+ -> C3H7+
-  const explore = v.mode === 'all';                      // only the All-peak PCA has the biplot and the peak list
+  const explore = v.mode === 'all';                      // All-peak and Filtered files have the biplot and the peak list
+  const filt = !!v.filtered;                             // Filtered files: the All-peak run on the files ticked there
+  const field = (cap, ctl, title) => '<div class="field"' + (title ? ' title="' + title + '"' : '') + '><span class="lbl">' + cap + '</span>' + ctl + '</div>';
 
   const selectionBlock = v.mode === 'mine'
-    ? '<h3>Selection <span class="muted" style="font-weight:400">from All-peak PCA</span></h3>'
-      + '<div id="' + K + 'pk_list" style="max-height:220px;overflow:auto;padding:6px;border:1px solid var(--line);'
-      + 'border-radius:6px;min-height:30px;font-size:13px;margin-bottom:12px"></div>'
+    ? '<div class="sec"><h3>Selection</h3>'
+      + '<div class="fgrid1">' + field('Files and peaks from', '<select id="' + K + 'src" title="which tab the files and peaks come from">'
+      + '<option value="' + KA + '">' + PCA_TAB_NAMES[KA] + '</option><option value="' + KF + '">Filtered files</option></select>') + '</div>'
+      + '<div id="' + K + 'pk_list" class="listbox" style="max-height:220px"></div></div>'
     : '';
-  const subsBlock = v.mode === 'all'
-    ? '<h3>Subsamples</h3>'
-      + '<div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">'
-      + '<input id="' + K + 'gq" placeholder="search group / sample" style="width:150px">'
-      + '<select id="' + K + 'gpol" title="show only one polarity"><option value="">pos + neg</option><option value="pos">positive</option>'
-      + '<option value="neg">negative</option><option value="other">other</option></select>'
-      + '<select id="' + K + 'gby" title="how a sample name is split into a group">'
-      + Object.entries(GROUP_MODES).map(([k, t]) => '<option value="' + k + '"' + (k === GROUP_BY ? ' selected' : '') + '>group: ' + t + '</option>').join('') + '</select></div>'
-      + '<div id="' + K + 'gtree" style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px 6px;margin-bottom:6px;font-size:13px"></div>'
-      + '<div style="margin-bottom:8px;display:flex;gap:6px;flex-wrap:wrap">'
-      + '<button id="' + K + 'addtick" class="sm" title="add the ticked samples; their label is their group">+ add ticked</button>'
-      + '<button id="' + K + 'addshown" class="sm" title="add every sample listed above (respects the search and polarity)">+ add all shown</button>'
-      + '<button id="' + K + 'clear" class="sm">clear</button></div>'
-      + '<div style="max-height:300px;overflow:auto;margin-bottom:12px"><table id="' + K + 'rows"><tbody></tbody></table></div>'
+  const filesBlock = filt
+    ? '<div class="sec"><h3>Files <span class="muted sub">ticked in ' + PCA_TAB_NAMES[KA] + '</span></h3>'
+      + '<p class="hint">The ' + PCA_TAB_NAMES[KA] + ' computed again with only the files left ticked in its interactive biplot: '
+      + 'untick files there, then press <i>' + M.run + '</i> here. Each file keeps its label.</p>'
+      + '<div id="' + K + 'flist" class="listbox" style="max-height:260px"></div>'
+      + '<div class="btnrow"><button id="' + K + 'copy" class="sm" title="put the parameters of the ' + PCA_TAB_NAMES[KA] + ' into the boxes below">'
+      + 'Copy settings from ' + PCA_TAB_NAMES[KA] + '</button></div></div>'
+    : '';
+  const subsBlock = v.mode === 'all' && !filt
+    ? '<div class="sec"><h3>Subsamples</h3>'
+      + '<div class="fgrid1">' + field('Search', '<input id="' + K + 'gq" placeholder="group or sample name">') + '</div>'
+      + '<div class="fgrid2">'
+      + field('Polarity', '<select id="' + K + 'gpol" title="show only one polarity"><option value="">pos + neg</option><option value="pos">positive</option>'
+        + '<option value="neg">negative</option><option value="other">other</option></select>')
+      + field('Group by', '<select id="' + K + 'gby" title="how a sample name is split into a group">'
+        + Object.entries(GROUP_MODES).map(([k, t]) => '<option value="' + k + '"' + (k === GROUP_BY ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>')
+      + '</div>'
+      + '<div id="' + K + 'gtree" class="listbox gtree" style="max-height:260px"></div>'
+      + '<div class="btnrow">'
+      + '<button id="' + K + 'addtick" class="sm" title="add the ticked samples; their label is their group">+ Add ticked</button>'
+      + '<button id="' + K + 'addshown" class="sm" title="add every sample listed above (respects the search and polarity)">+ Add all shown</button>'
+      + '<button id="' + K + 'clear" class="sm danger">Clear</button></div>'
+      + '<div class="listbox" style="max-height:300px;padding:0"><table id="' + K + 'rows"><tbody></tbody></table></div></div>'
     : '';
   const binRow = v.mode === 'all'
-    ? '<label>bin (u)</label><select id="' + K + 'bin"><option value="0.25">0.25</option><option value="0.5" selected>0.5</option>'
+    ? '<label>Bin width (u)</label><select id="' + K + 'bin"><option value="0.25">0.25</option><option value="0.5" selected>0.5</option>'
       + '<option value="1">1.0</option><option value="2">2.0</option></select>'
-      + '<label title="remove the bins that are not real peaks before the PCA: NBR = intensity / strongest neighbouring bin, TIC = share of all ions">peak filter</label>'
-      + '<span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input id="' + K + 'flt" type="checkbox" checked>'
-      + '<span class="muted">NBR \u2265</span><input id="' + K + 'nbr" type="number" min="0" step="0.5" value="3" style="width:60px">'
-      + '<span class="muted">TIC \u2265</span><input id="' + K + 'tic" type="number" min="0" max="100" step="0.01" value="0.5" style="width:66px"><span class="muted">%</span></span>'
+      + '<label title="remove the bins that are not real peaks before the run: NBR = intensity / strongest neighbouring bin, TIC = share of all ions">Peak filter</label>'
+      + '<label class="inl"><input id="' + K + 'flt" type="checkbox" checked> Remove non-peak bins</label>'
+      + '<label title="a bin must be at least this many times its strongest neighbouring bin">NBR \u2265</label>'
+      + '<input id="' + K + 'nbr" type="number" min="0" step="0.5" value="3">'
+      + '<label title="a bin must carry at least this share of all ions">TIC \u2265 (%)</label>'
+      + '<input id="' + K + 'tic" type="number" min="0" max="100" step="0.01" value="0.5">'
     : '';
-  const tuneHtml = v.mode === 'all'
-    ? '<div style="margin-top:12px;padding:8px;border:1px solid var(--line);border-radius:6px">'
-      + '<div style="font-weight:600;margin-bottom:4px">Learn the settings and the PC from two labels</div>'
-      + '<div class="muted" style="font-size:13px;margin-bottom:6px">Pick compound A (e.g. 6PPD) and compound B (e.g. a street sample). Only their subsamples are used. '
+  const aeRows = isAE
+    ? '<label title="tanh = nonlinear autoencoder; linear = the same network without nonlinearity (spans the PCA subspace, an ablation)">Model</label>'
+      + '<select id="' + K + 'act"><option value="tanh">Nonlinear (tanh)</option><option value="linear">Linear (PCA subspace)</option></select>'
+      + '<label title="width of the hidden layer of encoder and decoder">Hidden units</label>'
+      + '<input id="' + K + 'hid" type="number" min="2" max="512" step="1" value="32">'
+      + '<label title="training passes over all spectra (PyTorch, CUDA GPU)">Epochs</label>'
+      + '<input id="' + K + 'ep" type="number" min="10" max="5000" step="10" value="300">'
+      + '<label title="KernelSHAP coalitions sampled per spectrum: more = more exact, slower">SHAP coalitions</label>'
+      + '<input id="' + K + 'shp" type="number" min="16" max="2048" step="16" value="128">'
+      + '<label title="KernelSHAP explains the most variable bins (the rest get weight 0)">SHAP features</label>'
+      + '<input id="' + K + 'shf" type="number" min="4" max="400" step="4" value="64">'
+    : '';
+  const tuneHtml = v.mode === 'all' && !filt && !isAE
+    ? '<div class="sec"><h3>Learn settings from two labels</h3>'
+      + '<p class="hint">Pick compound A (e.g. 6PPD) and compound B (e.g. a street sample). Only their subsamples are used. '
       + 'Every bin / NBR / TIC combination gets its own PCA; the search finds the setting and the PC where the two centroids are nearest '
       + '(in SDs of that PC, PCs under 3% variance ignored) and tests it against shuffled labels. '
-      + 'The best limits go into the parameter boxes (press Run PCA to use them for all files). The PC numbers belong to this A+B PCA: read the loadings shown here.</div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="' + K + 'refa" title="compound A"></select><span class="muted">vs</span><select id="' + K + 'refb" title="compound B"></select>'
-      + '<button id="' + K + 'tune" class="sm" title="grid search over bin width, NBR and TIC on the two labels">Learn settings</button></div>'
+      + 'The best limits go into the parameter boxes (press Run PCA to use them for all files). The PC numbers belong to this A+B PCA: read the loadings shown here.</p>'
+      + '<div class="fgrid2">' + field('Compound A', '<select id="' + K + 'refa" title="compound A"></select>')
+      + field('Compound B', '<select id="' + K + 'refb" title="compound B"></select>') + '</div>'
+      + '<div class="btnrow"><button id="' + K + 'tune" class="sm" title="grid search over bin width, NBR and TIC on the two labels">Learn settings</button></div>'
       + '<div id="' + K + 'tuneout" style="margin-top:6px;font-size:13px"></div></div>'
     : '';
   const interactiveHtml =
-    '<div class="card" style="margin-bottom:14px"><h3>Interactive biplot</h3>'
-    + '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px">'
-    + '<label>X <select id="' + K + 'ixx"></select></label>'
-    + '<label>Y <select id="' + K + 'ixy"></select></label>'
-    + '<span id="' + K + 'ixhint" class="muted" style="font-size:13px"></span></div>'
-    + '<div class="muted" style="font-size:13px;margin-bottom:2px">Files (untick to leave one out)</div>'
-    + '<div id="' + K + 'ixfilebox" style="max-height:130px;overflow:auto;border:1px solid #eee;'
-    + 'border-radius:5px;padding:4px 6px;margin-bottom:8px;font-size:13px"></div>'
+    '<div class="card"><div class="cardhead"><h3>Interactive biplot</h3>'
+    + '<div class="ctlrow">' + field('X axis', '<select id="' + K + 'ixx"></select>') + field('Y axis', '<select id="' + K + 'ixy"></select>')
+    + (v.key === KA ? '<button id="' + K + 'rerun" class="sm pri" title="compute again (same settings) with only the ticked files; '
+      + 'the result, with new figures, is in the Filtered files tab and this run stays as it is">' + M.run + ' on ticked files \u2192 Filtered files</button>' : '')
+    + '</div></div>'
+    + '<p id="' + K + 'ixhint" class="hint"></p>'
+    + '<div class="lbl" style="margin:10px 0 4px">Files (untick to leave one out of this plot'
+    + (v.key === KA ? '; the button runs it again without them' : '') + ')</div>'
+    + '<div id="' + K + 'ixfilebox" class="listbox filebox" style="max-height:130px"></div>'
     + '<div id="' + K + 'ix" style="height:520px"></div></div>';
   const peakListHtml =
-    '<div class="card" style="margin-bottom:14px"><h3>Peak list</h3>'
-    + '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px">'
-    + '<input id="' + K + 'ptq" placeholder="search name or m/z" style="width:180px">'
-    + '<label class="inl"><input type="checkbox" id="' + K + 'ptpass"> passing</label>'
-    + '<label class="inl"><input type="checkbox" id="' + K + 'ptticked"> ticked</label>'
-    + '<button id="' + K + 'ptall" class="sm">tick shown</button><button id="' + K + 'ptnone" class="sm">untick shown</button>'
-    + '<button id="' + K + 'ptcsv" class="sm">\u2b07 CSV</button>'
+    '<div class="card"><div class="cardhead"><h3>' + (isAE ? 'Peak list (SHAP weights)' : 'Peak list') + '</h3>'
     + '<span id="' + K + 'ptinfo" class="muted" style="font-size:13px"></span></div>'
-    + '<div id="' + K + 'pt" class="ptwrap"><span class="muted" style="padding:8px;display:block">run the PCA to list its features</span></div></div>';
+    + '<div class="ctlrow">'
+    + field('Search', '<input id="' + K + 'ptq" placeholder="name or m/z">')
+    + '<label class="inl"><input type="checkbox" id="' + K + 'ptpass"> Passing only</label>'
+    + '<label class="inl"><input type="checkbox" id="' + K + 'ptticked"> Ticked only</label>'
+    + '<span class="btnrow" style="margin:0"><button id="' + K + 'ptall" class="sm">Tick shown</button><button id="' + K + 'ptnone" class="sm">Untick shown</button>'
+    + '<button id="' + K + 'ptcsv" class="sm">\u2b07 CSV</button></span></div>'
+    + '<div id="' + K + 'pt" class="ptwrap"><span class="muted" style="padding:8px;display:block">press ' + M.run + ' to list its features</span></div></div>';
 
-  $('pca_panels').insertAdjacentHTML('beforeend',
+  $(M.panels).insertAdjacentHTML('beforeend',
     '<div id="' + K + 'panel" class="pcapanel" style="display:none">'
-    + '<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">'
-    + '<div style="flex:0 0 400px;position:sticky;top:56px;max-height:calc(100vh - 70px);overflow:auto">'
+    + '<div class="cols">'
+    + '<div class="side">'
     + '<div class="card">'
-    + subsBlock + selectionBlock
-    + '<h3>Parameters</h3>'
+    + subsBlock + filesBlock + selectionBlock
+    + '<div class="sec"><h3>Parameters</h3>'
     + '<div class="params">'
-    + '<label>components</label><input id="' + K + 'nc" type="number" min="2" max="20" value="10" '
-    + 'title="computes up to this many PCs (auto-capped at subsamples \u2212 1)" style="width:70px">'
+    + '<label>' + (isAE ? 'Latent axes (k)' : 'Components') + '</label><input id="' + K + 'nc" type="number" min="2" max="20" value="' + (isAE ? 3 : 10) + '" '
+    + 'title="' + (isAE ? 'size of the latent space z (auto-capped at subsamples \u2212 1)' : 'computes up to this many PCs (auto-capped at subsamples \u2212 1)') + '">'
     + binRow
-    + '<label>normalize</label><select id="' + K + 'norm"><option value="tic">total-ion</option><option value="none">none</option></select>'
-    + '<label>sqrt transform</label><input id="' + K + 'sqrt" type="checkbox" checked style="justify-self:start">'
-    + '<label title="how many of the largest-loading peaks get a text label per PC in the figures (loading spectra, driving peaks); labels that would overlap are left out; 0 = none. Does not change the PCA.">peak labels / PC</label>'
-    + '<input id="' + K + 'nl" type="number" min="0" max="60" step="1" value="12" style="width:70px"></div>'
+    + '<label>Normalize</label><select id="' + K + 'norm"><option value="tic">total-ion</option><option value="none">none</option></select>'
+    + '<label>Transform</label><label class="inl"><input id="' + K + 'sqrt" type="checkbox" checked> Square root</label>'
+    + aeRows
+    + '<label title="how many of the largest-weight peaks get a text label per axis in the figures; labels that would overlap are left out; 0 = none. Does not change the result.">Peak labels / ' + AX + '</label>'
+    + '<input id="' + K + 'nl" type="number" min="0" max="60" step="1" value="12"></div></div>'
     + tuneHtml
-    + '<div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button id="' + K + 'run" class="pri">Run PCA</button>'
-    + '<a href="#" id="' + K + 'doc" class="muted" style="font-size:13px">steps &amp; formulas \u2192 Docs</a></div>'
-    + '<div id="' + K + 'msg" class="muted" style="margin-top:6px;font-size:13px"></div></div></div>'
-    + '<div style="flex:1 1 640px;min-width:480px">'
+    + '<div class="runbar"><button id="' + K + 'run" class="pri">' + M.run + '</button>'
+    + '<a href="#" id="' + K + 'doc" class="muted" style="font-size:13px">Steps &amp; formulas \u2192 Docs</a></div>'
+    + '<div id="' + K + 'msg" class="hint" style="margin-top:8px"></div></div></div>'
+    + '<div class="main">'
     + (explore ? interactiveHtml + peakListHtml : '')
     + '<div id="' + K + 'figs"></div></div></div></div>');
 
@@ -714,7 +981,7 @@ function makePca(v){
       const chips = ['pos', 'neg', 'other'].map(p => { const c = ss.filter(s => s.polarity === p).length;
         return c ? '<span class="chip' + (p === 'pos' ? ' ok' : p === 'neg' ? ' bad' : '') + '">' + p + ' ' + c + '</span>' : ''; }).join(' ');
       return '<details data-gi="' + gi + '"' + (gq || OPEN.has(g) ? ' open' : '') + '><summary style="font-weight:400">'
-        + '<input type="checkbox" class="gck" data-gi="' + gi + '"' + (nt === ss.length ? ' checked' : '') + '> <b>' + escHtml(g) + '</b> '
+        + '<input type="checkbox" class="gck" data-gi="' + gi + '"' + (nt === ss.length ? ' checked' : '') + '> <b title="' + escHtml(g) + '">' + escHtml(g) + '</b> '
         + '<span class="muted">' + ss.length + (nin ? ' \u00b7 ' + nin + ' added' : '') + '</span> ' + chips
         + ' <button class="sm gadd" data-gi="' + gi + '" title="add this group to the PCA">+ add</button></summary>'
         + ss.map((s, si) => '<div style="padding-left:24px"><label class="inl"><input type="checkbox" class="sck" data-gi="' + gi + '" data-si="' + si + '"'
@@ -783,11 +1050,12 @@ function makePca(v){
       const g = GL[+b.dataset.delg]; rows = rows.filter(r => (r.label || '').trim() !== g); renderRows(); });
   }
 
-  function renderMine(){                                 // Selected-peak PCA: show the current All-peak selection
+  function renderMine(){                                 // Selected-peak PCA: show the current selection of its source tab
     if (v.mode !== 'mine') return;
-    const box = P('pk_list'), sel = PCA_SELECTION;
+    const box = P('pk_list'), sel = curSel(v.m);
+    if (P('src').value !== SEL_SRC[v.m]) P('src').value = SEL_SRC[v.m];
     if (!sel.samples.length && !sel.peaks.length){
-      box.innerHTML = '<span class="muted">nothing selected yet \u2014 run All-peak PCA and tick files/peaks there</span>';
+      box.innerHTML = '<span class="muted">nothing selected yet \u2014 run ' + escHtml(PCA_TAB_NAMES[SEL_SRC[v.m]]) + ' and tick files/peaks there</span>';
       return;
     }
     box.innerHTML = '<div style="margin-bottom:4px"><b>Subsamples (' + sel.samples.length + ')</b>: '
@@ -799,19 +1067,50 @@ function makePca(v){
       + '</div>';
   }
 
+  // ---- Filtered files: the files ticked in the All-peak biplot, and whether the last run used exactly those
+  const filtSamples = () => { const S = PCA_SELS[KA]; return S.samples.map(s => ({sample: s, label: S.labels[s] || ''})); };
+  function renderFiltered(){
+    if (!filt) return;
+    const box = P('flist'), base = PCA_LAST[KA];
+    if (!base){ box.innerHTML = '<span class="muted">run the ' + PCA_TAB_NAMES[KA] + ' first, then untick the files to leave out in its interactive biplot</span>'; return; }
+    const want = filtSamples(), on = new Set(want.map(s => s.sample));
+    const out = base.names.filter(n => !on.has(n));
+    const groups = new Map();
+    want.forEach(s => { const g = s.label.trim() || '(no label)'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(s.sample); });
+    const stale = RES && (RES.names.length !== want.length || want.some((s, i) => RES.names[i] !== s.sample || (RES.labels[i] || '') !== s.label));
+    box.innerHTML = '<div style="margin-bottom:4px"><b>' + want.length + ' of ' + base.names.length + ' files</b>'
+      + (out.length ? '' : ' <span class="muted">\u2014 all are ticked; untick files in the ' + PCA_TAB_NAMES[KA] + ' biplot to leave them out</span>') + '</div>'
+      + [...groups].map(([g, ss]) => '<div style="margin-bottom:3px"><b>' + escHtml(g) + '</b> <span class="muted">' + ss.length + '</span>: '
+        + ss.map(s => escHtml(disp(s))).join(', ') + '</div>').join('')
+      + (out.length ? '<div style="margin-top:4px;color:var(--mut)"><b>Left out (' + out.length + ')</b>: '
+        + out.map(s => '<s>' + escHtml(disp(s)) + '</s>').join(', ') + '</div>' : '')
+      + (stale ? '<div style="margin-top:6px;color:var(--bad)">The ticked files changed since this tab was run \u2014 press <i>' + M.run + '</i> to update the figures.</div>' : '');
+  }
+  let copied = false;
+  function copySettings(){                               // Filtered files: the same parameters as the All-peak PCA
+    ['nc', 'bin', 'nbr', 'tic', 'norm', 'nl', 'act', 'hid', 'ep', 'shp', 'shf'].forEach(id => { const s = $(KA + '_' + id); if (s && P(id)) P(id).value = s.value; });
+    ['flt', 'sqrt'].forEach(id => { const s = $(KA + '_' + id); if (s && P(id)) P(id).checked = s.checked; });
+    copied = true;
+  }
+
   async function run(){
     let samples, peaks;
     if (v.mode === 'mine'){
-      peaks = PCA_SELECTION.peaks;
-      const sel = PCA_SELECTION.samples;
-      if (sel.length < 2){ P('msg').textContent = 'select >= 2 subsamples in All-peak PCA'; return; }
-      if (!peaks.length){ P('msg').textContent = 'select peaks in All-peak PCA first'; return; }
-      samples = sel.map(s => ({sample: s, label: PCA_SELECTION.labels[s] || ''}));
+      const S = curSel(v.m), src = PCA_TAB_NAMES[SEL_SRC[v.m]];
+      peaks = S.peaks;
+      const sel = S.samples;
+      if (sel.length < 2){ P('msg').textContent = 'select >= 2 subsamples in ' + src; return; }
+      if (!peaks.length){ P('msg').textContent = 'select peaks in ' + src + ' first'; return; }
+      samples = sel.map(s => ({sample: s, label: S.labels[s] || ''}));
+    } else if (filt){
+      if (!PCA_LAST[KA]){ P('msg').textContent = 'run the ' + PCA_TAB_NAMES[KA] + ' first'; return; }
+      samples = filtSamples();
+      if (samples.length < 2){ P('msg').textContent = 'tick at least 2 files in the ' + PCA_TAB_NAMES[KA] + ' biplot'; return; }
     } else {
       if (rows.length < 2){ P('msg').textContent = 'add at least 2 subsamples'; return; }
       samples = rows;
     }
-    P('msg').textContent = 'running\u2026';
+    P('msg').textContent = isAE ? 'training the autoencoder on the GPU and computing SHAP\u2026' : 'running\u2026';
     const body = {samples, n_components: +P('nc').value, normalize: P('norm').value,
       sqrt: P('sqrt').checked, mode: v.mode, ratio_min: RATIO_MIN, frac_min: FRAC_MIN,
       n_labels: +P('nl').value};
@@ -820,29 +1119,43 @@ function makePca(v){
       body.filter_peaks = P('flt').checked;
       body.ratio_min = +P('nbr').value; body.frac_min = +P('tic').value / 100;
       if (!(body.ratio_min >= 0 && body.frac_min >= 0 && body.frac_min <= 1)){ P('msg').textContent = 'NBR must be \u2265 0 and TIC between 0 and 100 %'; return; }
+      if (filt) body.tab = 'filtered';
     }
     else body.peaks = peaks;
+    if (isAE){
+      body.activation = P('act').value; body.hidden_dim = +P('hid').value; body.epochs = +P('ep').value;
+      body.n_shap_samples = +P('shp').value; body.shap_features = +P('shf').value;
+    }
     let res;
     try {
-      const r = await fetch('/api/pca', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      const r = await fetch(M.api, {method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(body)});
       res = await r.json();
       if (!r.ok){ P('msg').textContent = res.error || 'error'; return; }
     } catch (e) { P('msg').textContent = 'error: ' + e.message; return; }
-    P('msg').textContent = res.backend.split(' (')[0] + ' \u00b7 ' + res.n_features + (v.mode === 'mine' ? ' peaks' : ' bins')
-      + ' \u00b7 mean-centred (max |column mean| ' + (+res.center_check).toExponential(0) + ')';
+    if (!Array.isArray(res.comps) || !Array.isArray(res.explained) || !Array.isArray(res.scores)){
+      P('msg').innerHTML = '<span style="color:var(--bad)">The server returned results in an older format: it is running an older version of the code. '
+        + 'Restart it (<code>make serve</code>), reload this page and press ' + M.run + ' again.</span>';
+      return;
+    }
+    P('msg').textContent = res.backend.split(' (')[0] + ' \u00b7 ' + (filt ? res.names.length + ' files \u00b7 ' : '')
+      + res.n_features + (v.mode === 'mine' ? ' peaks' : ' bins')
+      + (isAE ? ' \u00b7 reconstructs ' + (100 * res.r2).toFixed(1) + '% of the variance \u00b7 AE MSE ' + res.ae_mse.toExponential(2) + ' vs PCA MSE ' + res.pca_mse.toExponential(2)
+        : ' \u00b7 mean-centred (max |column mean| ' + (+res.center_check).toExponential(0) + ')');
     RES = res; PCA_LAST[v.key] = res; docsBuilt = false;
     MAG = res.peak_mz.map((_, i) => { let m = 0;
       for (let c = 0; c < res.n_components; c++) m = Math.max(m, Math.abs(res.comps[c][i])); return m; });
     MAXW = Math.max(1e-12, ...MAG);
     render();
     if (explore){ buildIxControls(); drawIx(); renderTable(); }
+    if (filt){ renderFiltered(); setSelSrc(v.m, KF); }       // the Selected-peak PCA now follows this tab (switchable there)
+    if (v.key === KA) refreshSel();                     // the Filtered files tab shows the new file list
   }
   const setPeak = (i, on) => { on ? incPeaks.add(i) : incPeaks.delete(i); };
   function buildIxControls(){
     const nc = RES.n_components;
     const opt = sel => Array.from({length: nc}, (_, i) => '<option value="' + i + '"' + (i === sel ? ' selected' : '')
-      + '>PC' + (i + 1) + ' (' + (100 * RES.explained[i]).toFixed(1) + '%)</option>').join('');
+      + '>' + AX + (i + 1) + ' (' + (100 * RES.explained[i]).toFixed(1) + '%)</option>').join('');
     ixX = 0; ixY = Math.min(1, nc - 1);
     P('ixx').innerHTML = opt(ixX); P('ixy').innerHTML = opt(ixY);
     incFiles = new Set(RES.names.map((_, i) => i));
@@ -880,7 +1193,7 @@ function makePca(v){
     const multi = gc.groups.length > 1;
     const nLab = keys.filter(k => k !== '(unlabeled)').length;
     P('ixhint').textContent = nLab === 0
-      ? 'No labels yet: type a label (group) for each file on the left and press Run PCA to get a 90% ellipse per group.'
+      ? 'No labels yet: type a label (group) for each file on the left and press ' + M.run + ' to get a 90% ellipse per group.'
       : 'Shaded ellipse = 90% ellipse of each label group (needs 3+ files; with 6 or fewer, all of a group\'s files are always inside)' + (nLab < keys.length ? '; files without a label get none.' : '.');
     const traces = [];
     gc.groups.forEach(g => {
@@ -893,7 +1206,7 @@ function makePca(v){
       }
       traces.push({x: idx.map(i => res.scores[i][ixX]), y: idx.map(i => res.scores[i][ixY]),
         text: idx.map(i => disp(res.names[i])), mode: 'markers', type: 'scatter', name: g, showlegend: multi,
-        marker: {size: 11, color: gc.map[g], line: {width: 1, color: '#fff'}},
+        marker: {size: 11, color: gc.map[g], symbol: gc.sym[g], line: {width: 1, color: '#fff'}},
         hovertemplate: '%{text}<br>(%{x:.3g}, %{y:.3g})<extra>' + g + '</extra>'});
       if (g !== '(unlabeled)'){                          // the group name once, at the centre of its files (the file name stays in the hover)
         const mean = f => idx.reduce((a, i) => a + res.scores[i][f], 0) / idx.length;
@@ -903,8 +1216,8 @@ function makePca(v){
     });
     Plotly.react(P('ix'), traces, {margin: {t: 10, r: 10, b: 46, l: 60}, hovermode: 'closest', showlegend: multi,
       legend: {title: {text: 'label'}},
-      xaxis: {title: 'PC' + (ixX + 1) + ' Scores (' + (100 * res.explained[ixX]).toFixed(1) + ' %)', zeroline: true, zerolinecolor: '#111', zerolinewidth: 1.5, mirror: true, showline: true, linecolor: '#111'},
-      yaxis: {title: 'PC' + (ixY + 1) + ' Scores (' + (100 * res.explained[ixY]).toFixed(1) + ' %)', zeroline: true, zerolinecolor: '#111', zerolinewidth: 1.5, mirror: true, showline: true, linecolor: '#111'}},
+      xaxis: {title: AX + (ixX + 1) + ' Scores (' + (100 * res.explained[ixX]).toFixed(1) + ' %)', zeroline: true, zerolinecolor: '#111', zerolinewidth: 1.5, mirror: true, showline: true, linecolor: '#111'},
+      yaxis: {title: AX + (ixY + 1) + ' Scores (' + (100 * res.explained[ixY]).toFixed(1) + ' %)', zeroline: true, zerolinecolor: '#111', zerolinewidth: 1.5, mirror: true, showline: true, linecolor: '#111'}},
       {displaylogo: false, responsive: true, scrollZoom: true});
     updateSelection();                                   // feed the Selected-peak PCA tab
   }
@@ -925,8 +1238,8 @@ function makePca(v){
     const nf = res.peak_mz.length, nc = res.n_components;
     const idx = tableRows(), shown = idx;                  // every feature, not a first page
     const cols = [['on', '\u2713'], ['mz', 'm/z'], ['win', 'window'], ['counts', 'counts'],
-      ['frac', '% ions'], ['ratio', '\u00d7 nbr'], ['mag', 'max |p|']]
-      .concat(Array.from({length: nc}, (_, c) => ['pc' + c, 'PC' + (c + 1)]));
+      ['frac', '% ions'], ['ratio', '\u00d7 nbr'], ['mag', isAE ? 'max |w|' : 'max |p|']]
+      .concat(Array.from({length: nc}, (_, c) => ['pc' + c, AX + (c + 1)]));
     const head = '<tr>' + cols.map(([k, t]) => '<th' + (k !== 'win' ? ' class="srt" data-k="' + k + '"' : '') + '>' + t
       + (PT.key === k ? (PT.dir > 0 ? ' \u25b2' : ' \u25bc') : '') + '</th>').join('') + '</tr>';
     const cell = w => '<td class="num" style="background:' + (w >= 0 ? 'rgba(47,133,90,' : 'rgba(197,48,48,')
@@ -958,23 +1271,25 @@ function makePca(v){
     const res = RES; if (!res) return;
     const nc = res.n_components;
     const rowsOut = [['ticked', 'mz', 'lo', 'hi', 'counts', 'frac_total_ions', 'neighbour_ratio', 'pass',
-      'max_abs_loading'].concat(Array.from({length: nc}, (_, c) => 'PC' + (c + 1) + '_loading'))];
+      isAE ? 'max_abs_shap_weight' : 'max_abs_loading'].concat(Array.from({length: nc}, (_, c) => AX + (c + 1) + (isAE ? '_shap_weight' : '_loading')))];
     tableRows().forEach(i => rowsOut.push([incPeaks.has(i) ? 1 : 0, res.peak_mz[i], res.peak_lo[i],
       res.peak_hi[i], res.peak_counts[i], res.peak_frac[i], res.peak_ratio[i] == null ? 'inf' : res.peak_ratio[i],
       okRatio(i) && okFrac(i) ? 1 : 0, MAG[i]].concat(Array.from({length: nc}, (_, c) => res.comps[c][i]))));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([toCsv(rowsOut)], {type: 'text/csv'}));
-    a.download = v.key === 'p1' ? 'all_peak_pca_peaks.csv' : 'selected_peak_pca_peaks.csv';
+    a.download = {p1: 'all_peak_pca_peaks.csv', pf: 'filtered_files_pca_peaks.csv', a1: 'all_peak_autoencoder_peaks.csv',
+      af: 'filtered_files_autoencoder_peaks.csv'}[v.key] || 'selected_peak_' + (isAE ? 'autoencoder' : 'pca') + '_peaks.csv';
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   function updateSelection(){
     const res = RES; if (!res) return;
-    PCA_SELECTION = {
-      samples: [...incFiles].map(i => res.names[i]),
+    const fi = [...incFiles].sort((a, b) => a - b);      // file order of the run, whatever order they were ticked in
+    PCA_SELS[v.key] = {
+      samples: fi.map(i => res.names[i]),
       peaks: [...incPeaks].sort((a, b) => res.peak_mz[a] - res.peak_mz[b]).map(i => ({name: res.peak_names[i] || '',
         lo: +res.peak_lo[i].toFixed(4), hi: +res.peak_hi[i].toFixed(4)})),
-      labels: Object.fromEntries([...incFiles].map(i => [res.names[i], (res.labels && res.labels[i]) || '']))};
-    if (PCA_REFRESH) PCA_REFRESH();
+      labels: Object.fromEntries(fi.map(i => [res.names[i], (res.labels && res.labels[i]) || '']))};
+    refreshSel();
   }
   function render(){
     const res = RES; if (!res) return;
@@ -983,27 +1298,55 @@ function makePca(v){
       const row = document.createElement('div');
       row.className = 'figrow';
       const h = document.createElement('h3');
-      h.textContent = 'Figure ' + (i + 1) + ' \u00b7 ' + f.title;
+      h.style.display = 'flex'; h.style.alignItems = 'center'; h.style.gap = '10px';
+      const span = document.createElement('span');
+      span.textContent = 'Figure ' + (i + 1) + ' \u00b7 ' + f.title;
+      h.append(span);
+      if (f.pdf){
+        const dl = document.createElement('button');
+        dl.className = 'sm'; dl.textContent = '\u2b07 PDF'; dl.title = 'download this figure as a vector PDF';
+        dl.onclick = () => {
+          const slug = String(f.id || f.title || 'figure').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+          fetch(f.pdf).then(r => r.blob()).then(b => {
+            const a = document.createElement('a'); a.href = URL.createObjectURL(b);
+            a.download = String(i + 1).padStart(2, '0') + '_' + (slug || 'figure') + '.pdf';
+            a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+          });
+        };
+        h.append(dl);
+      }
       const fig = document.createElement('figure');
       const img = document.createElement('img');
-      img.src = f.png; img.alt = f.title; img.title = 'click to open full size';
-      img.onclick = () => openInTab(f.png);
+      img.src = f.png; img.alt = f.title; img.title = f.pdf ? 'click to open PDF' : 'click to open full size';
+      img.onclick = () => openInTab(f.pdf || f.png);
       fig.append(img);
       row.append(h, fig); box.append(row);
     });
   }
 
-  if (v.mode === 'all'){
+  if (v.mode === 'all' && !filt){
     P('gq').oninput = e => { gq = e.target.value.trim().toLowerCase(); renderTree(); };
     P('gpol').onchange = e => { gpol = e.target.value; renderTree(); };
     P('gby').onchange = e => { gmode = e.target.value; renderTree(); };
     P('addtick').onclick = () => { addSamples(allSamples().filter(s => TICK.has(s.sample))); TICK.clear(); renderTree(); };
     P('addshown').onclick = () => addSamples(shownSamples());
     P('clear').onclick = () => { rows = []; renderRows(); };
+    P('rerun').onclick = () => {
+      if (!RES){ P('msg').textContent = 'press ' + M.run + ' first'; return; }
+      if (PCA_HOOKS[v.m].runFiltered) PCA_HOOKS[v.m].runFiltered();
+    };
   }
   if (v.mode === 'mine'){
-    PCA_REFRESH = renderMine;                            // refresh summary when All-peak selection changes
+    PCA_REFRESH.push(renderMine);                        // refresh summary when the source selection changes
+    P('src').onchange = e => setSelSrc(v.m, e.target.value);
     renderMine();
+  }
+  if (filt){
+    PCA_REFRESH.push(renderFiltered);
+    P('copy').onclick = () => { copySettings(); P('msg').textContent = 'settings copied from the ' + PCA_TAB_NAMES[KA]; };
+    PCA_HOOKS[v.m].runFiltered = () => { copySettings(); showPcaSub(v.key); return run(); };
+    PCA_HOOKS[v.m].showFiltered = () => { if (!RES && !copied) copySettings(); };
+    renderFiltered();
   }
   P('run').onclick = run;
   function useSettings(r){                               // put the learned limits into the parameter boxes
@@ -1043,9 +1386,7 @@ function makePca(v){
     P('tuneimg').onclick = () => openInTab(res.figure);
     out.querySelectorAll('button[data-use]').forEach(b => b.onclick = () => useSettings(list[+b.dataset.use]));
   }
-  if (v.mode === 'all'){
-    P('tune').onclick = tune;
-  }
+  if (P('tune')) P('tune').onclick = tune;
   P('doc').onclick = e => { e.preventDefault(); document.getElementById('tabbtn_docs').click(); location.hash = '#doc_pca'; };
   if (explore){
     P('ixx').onchange = P('ixy').onchange = drawIx;
@@ -1060,16 +1401,18 @@ function makePca(v){
   function getState(){
     const params = {nc: P('nc').value, norm: P('norm').value, sqrt: P('sqrt').checked, nl: P('nl').value};
     if (v.mode === 'all'){ params.bin = P('bin').value; params.flt = P('flt').checked; params.nbr = P('nbr').value; params.tic = P('tic').value; }
-    const st = {rows: v.mode === 'all' ? rows.map(r => ({sample: r.sample, label: r.label || ''})) : [], params,
+    if (v.mode === 'mine') params.src = SEL_SRC[v.m];
+    if (isAE) ['act', 'hid', 'ep', 'shp', 'shf'].forEach(id => { params[id] = P(id).value; });
+    const st = {rows: v.mode === 'all' && !filt ? rows.map(r => ({sample: r.sample, label: r.label || ''})) : [], params,
       msg: P('msg').textContent.replace(/( \u00b7 loaded from a session)+$/, ''), res: null};
     if (RES){
-      st.res = Object.assign({}, RES, {figures: (RES.figures || []).map(f => ({id: f.id, title: f.title, caption: f.caption, png: f.png}))});
+      st.res = Object.assign({}, RES, {figures: (RES.figures || []).map(f => Object.assign({id: f.id, title: f.title, caption: f.caption, png: f.png}, f.pdf ? {pdf: f.pdf} : {}))});
       if (explore){ st.incFiles = [...incFiles]; st.incPeaks = [...incPeaks]; st.ix = {x: ixX, y: ixY}; st.pt = Object.assign({}, PT); }
     }
     return st;
   }
   function setState(st){                                 // `st` has been checked by checkState()
-    if (v.mode === 'all'){ rows = st.rows.map(r => ({sample: r.sample, label: r.label})); renderRows(); }
+    if (v.mode === 'all' && !filt){ rows = st.rows.map(r => ({sample: r.sample, label: r.label})); renderRows(); }
     const pr = st.params || {};
     const put = (id, val) => { if (val !== undefined && val !== null && P(id)) P(id).value = val; };
     put('nc', pr.nc); put('norm', pr.norm); put('nl', pr.nl);
@@ -1078,8 +1421,21 @@ function makePca(v){
       if (pr.flt !== undefined) P('flt').checked = !!pr.flt;
     }
     if (pr.sqrt !== undefined) P('sqrt').checked = !!pr.sqrt;
+    if (isAE) ['act', 'hid', 'ep', 'shp', 'shf'].forEach(id => put(id, pr[id]));
+    if (v.mode === 'mine' && (pr.src === KA || pr.src === KF)) SEL_SRC[v.m] = pr.src;
+    if (filt) copied = true;                             // keep the saved settings of this tab
     P('msg').textContent = st.res ? (st.msg || '').replace(/( \u00b7 loaded from a session)+$/, '') + ' \u00b7 loaded from a session' : '';
-    if (!st.res){ RES = null; P('figs').innerHTML = ''; return; }
+    if (!st.res){
+      RES = null; delete PCA_LAST[v.key]; P('figs').innerHTML = '';
+      if (explore){                                      // no result: empty biplot, peak list and selection
+        if (window.Plotly) Plotly.purge(P('ix'));
+        P('ixfilebox').innerHTML = ''; P('ixhint').textContent = '';
+        P('pt').innerHTML = '<span class="muted" style="padding:8px;display:block">press ' + M.run + ' to list its features</span>';
+        P('ptinfo').textContent = ''; PCA_SELS[v.key] = emptySel();
+      }
+      renderFiltered();
+      return;
+    }
     RES = st.res; PCA_LAST[v.key] = RES; docsBuilt = false;
     MAG = RES.peak_mz.map((_, i) => { let m = 0;
       for (let c = 0; c < RES.n_components; c++) m = Math.max(m, Math.abs(RES.comps[c][i])); return m; });
@@ -1094,34 +1450,39 @@ function makePca(v){
       P('ptq').value = PT.q; P('ptpass').checked = PT.pass; P('ptticked').checked = PT.ticked;
       drawIx(); renderTable();
     }
+    renderFiltered();
   }
   return {renderRows, renderMine, getState, setState};
 }
 
 const PCA_INST = PCA_VARIANTS.map(v => {
-  $('pca_subtabs').insertAdjacentHTML('beforeend', '<button data-sub="' + v.key + '">' + v.tab + '</button>');
+  $(METHODS[v.m].subtabs).insertAdjacentHTML('beforeend', '<button data-sub="' + v.key + '">' + (v.label || v.tab) + '</button>');
   return makePca(v);
 });
 function showPcaSub(key){
-  document.querySelectorAll('#pca_subtabs button').forEach(b => b.classList.toggle('on', b.dataset.sub === key));
-  document.querySelectorAll('.pcapanel').forEach(p => p.style.display = p.id === key + '_panel' ? '' : 'none');
-  if (PCA_REFRESH) PCA_REFRESH();                        // refresh Selected-peak PCA selection summary
+  const v = PCA_VARIANTS.find(x => x.key === key); if (!v) return;
+  const M = METHODS[v.m];
+  document.querySelectorAll('#' + M.subtabs + ' button').forEach(b => b.classList.toggle('on', b.dataset.sub === key));
+  document.querySelectorAll('#' + M.panels + ' .pcapanel').forEach(p => p.style.display = p.id === key + '_panel' ? '' : 'none');
+  if (v.filtered && PCA_HOOKS[v.m].showFiltered) PCA_HOOKS[v.m].showFiltered();   // first visit: start from the All-peak settings
+  refreshSel();                                          // refresh the Filtered files list and the Selected-peak summary
   if (window.Plotly){ const d = $(key + '_ix'); if (d && d.data) Plotly.Plots.resize(d); }
 }
-document.querySelectorAll('#pca_subtabs button').forEach(b => b.onclick = () => showPcaSub(b.dataset.sub));
-showPcaSub(PCA_VARIANTS[0].key);
+document.querySelectorAll('#pca_subtabs button, #ae_subtabs button').forEach(b => b.onclick = () => showPcaSub(b.dataset.sub));
+showPcaSub('p1'); showPcaSub('a1');
 
 // ---- Sessions: save everything in the PCA tab to a file, load it later ----------------------------
-// A session holds, for both PCA tabs: the files and labels, the settings, what you ticked, the biplot axes and all
+// A session holds, for every PCA tab: the files and labels, the settings, what you ticked, the biplot axes and all
 // results (numbers and figures). It holds no raw data, so loading never recomputes anything. The file is checked
 // carefully before anything is shown, because it could come from anywhere.
-const SESSION_FORMAT = 'tof-sims-session', SESSION_VERSION = 1;
+const SESSION_FORMAT = 'tof-sims-session', SESSION_VERSION = 2;
 let APP_VERSION = '';
 const isNum = x => typeof x === 'number' && isFinite(x);
 const isStr = x => typeof x === 'string';
 const numArr = (a, n) => Array.isArray(a) && (n == null || a.length === n) && a.every(isNum);
 const isIdx = (x, n) => Number.isInteger(x) && x >= 0 && x < n;
 const PNG_RE = /^data:image\/png;base64,[A-Za-z0-9+\/]+=*$/;
+const PDF_RE = /^data:application\/pdf;base64,[A-Za-z0-9+\/]+=*$/;
 
 function checkRes(r, mode){
   if (!r || typeof r !== 'object') return 'the results are missing';
@@ -1138,7 +1499,7 @@ function checkRes(r, mode){
   if (!Array.isArray(r.peak_names) || r.peak_names.length !== p || !r.peak_names.every(isStr)) return 'the peak names do not match';
   if (!isStr(r.backend) || !isNum(r.n_features) || !isNum(r.bin)) return 'the run details are missing';
   if (r.counts !== undefined && (!Array.isArray(r.counts) || r.counts.length !== n || !r.counts.every(row => numArr(row, p)))) return 'the raw counts do not match';
-  if (!Array.isArray(r.figures) || !r.figures.every(f => f && isStr(f.title) && isStr(f.caption) && isStr(f.png) && PNG_RE.test(f.png)))
+  if (!Array.isArray(r.figures) || !r.figures.every(f => f && isStr(f.title) && isStr(f.caption) && isStr(f.png) && PNG_RE.test(f.png) && (f.pdf === undefined || (isStr(f.pdf) && PDF_RE.test(f.pdf)))))
     return 'a figure is not a valid image';
   return null;
 }
@@ -1149,6 +1510,9 @@ function checkState(st, mode){
   const pr = st.params;
   for (const k of ['nc', 'nl', 'bin', 'nbr', 'tic']) if (pr[k] !== undefined && !isNum(+pr[k])) return 'the setting "' + k + '" is invalid';
   if (pr.norm !== undefined && !['tic', 'none'].includes(pr.norm)) return 'the normalize setting is invalid';
+  if (pr.src !== undefined && !['p1', 'pf', 'a1', 'af'].includes(pr.src)) return 'the selection source is invalid';
+  if (pr.act !== undefined && !['tanh', 'linear'].includes(pr.act)) return 'the autoencoder model is invalid';
+  for (const k of ['hid', 'ep', 'shp', 'shf']) if (pr[k] !== undefined && !isNum(+pr[k])) return 'the setting "' + k + '" is invalid';
   if (st.res === null || st.res === undefined){ st.res = null; return null; }
   const e = checkRes(st.res, mode); if (e) return e;
   if (mode === 'all'){
@@ -1162,35 +1526,51 @@ function checkState(st, mode){
   }
   return null;
 }
+const checkSel = s => s && Array.isArray(s.samples) && s.samples.every(isStr) && Array.isArray(s.peaks)
+  && s.peaks.every(q => q && isStr(q.name) && isNum(q.lo) && isNum(q.hi)) && s.labels && typeof s.labels === 'object';
+function checkView(w){                                   // what the Spectra & 2D tab showed
+  if (!w || typeof w !== 'object') return 'the Spectra view is invalid';
+  if (w.pol !== undefined && !['pos', 'neg', 'other'].includes(w.pol)) return 'the polarity is invalid';
+  if (w.sample !== undefined && w.sample !== null && !isStr(w.sample)) return 'the subsample is invalid';
+  if (w.bin !== undefined && !isNum(+w.bin)) return 'the bin width is invalid';
+  if (w.scale !== undefined && !['linear', 'sqrt', 'log'].includes(w.scale)) return 'the image scale is invalid';
+  if (w.roi !== undefined && w.roi !== null && !(Array.isArray(w.roi) && w.roi.length === 4 && w.roi.every(Number.isInteger))) return 'the ROI is invalid';
+  if (w.rois !== undefined && !(Array.isArray(w.rois) && w.rois.every(k => isStr(k) && (roiSplit(k)[1] || []).length === 4))) return 'the ROI list is invalid';
+  return null;
+}
 function checkSession(o){
   if (!o || typeof o !== 'object' || o.format !== SESSION_FORMAT) return 'this is not a TOF-SIMS session file';
   if (!Number.isInteger(o.version) || o.version > SESSION_VERSION) return 'it was saved by a newer version of the app (format ' + o.version + ')';
-  if (!o.panels || typeof o.panels !== 'object') return 'it has no analysis in it';
+  if (o.panels !== undefined && (!o.panels || typeof o.panels !== 'object')) return 'the analyses are invalid';
   let any = false;
-  for (const [key, mode] of [['p1', 'all'], ['p2', 'mine']]){
-    if (o.panels[key] === undefined) continue;
-    const e = checkState(o.panels[key], mode); if (e) return (key === 'p1' ? 'All-peak PCA: ' : 'Selected-peak PCA: ') + e;
+  for (const v of PCA_VARIANTS){
+    if (!o.panels || o.panels[v.key] === undefined) continue;
+    const e = checkState(o.panels[v.key], v.mode); if (e) return v.tab + ': ' + e;
     any = true;
   }
-  if (!any) return 'it has no analysis in it';
-  if (o.selection !== undefined){
-    const s = o.selection;
-    if (!s || !Array.isArray(s.samples) || !s.samples.every(isStr) || !Array.isArray(s.peaks)
-        || !s.peaks.every(q => q && isStr(q.name) && isNum(q.lo) && isNum(q.hi)) || !s.labels || typeof s.labels !== 'object') return 'the selection is invalid';
-  }
+  if (o.view !== undefined){ const e = checkView(o.view); if (e) return e; any = true; }
+  if (!any) return 'it has nothing in it';
+  if (o.selection !== undefined && !checkSel(o.selection)) return 'the selection is invalid';
+  if (o.selection_ae !== undefined && !checkSel(o.selection_ae)) return 'the autoencoder selection is invalid';
+  if (o.sel_src !== undefined && (!o.sel_src || !['p1', 'pf'].includes(o.sel_src.pca) || !['a1', 'af'].includes(o.sel_src.ae))) return 'the selection sources are invalid';
   return null;
 }
 
-const sessMsg = (t, bad) => { $('sess_msg').textContent = t; $('sess_msg').style.color = bad ? 'var(--bad)' : ''; };
+// one message line for the whole app (snackbar under the top bar)
+let sessTimer = null;
+const sessMsg = (t, bad) => {
+  const el = $('sess_msg'); el.textContent = t; el.classList.toggle('bad', !!bad); el.classList.add('show');
+  clearTimeout(sessTimer); sessTimer = setTimeout(() => el.classList.remove('show'), bad ? 12000 : 6000);
+};
 function exportSession(){
   const panels = {}, pcs = PCA_INST.map(i => i.getState());
   PCA_VARIANTS.forEach((v, k) => { panels[v.key] = pcs[k]; });
-  if (!pcs.some(s => s.res || s.rows.length)){ sessMsg('nothing to save yet: run a PCA first', true); return; }
   const name = sessName();
+  const view = {pol: POL, sample: SAMPLE, bin: $('bin').value, scale: $('scale').value, roi: ROI ? ROI.slice() : null, rois: ROIS.slice()};
   const obj = {format: SESSION_FORMAT, version: SESSION_VERSION, app_version: APP_VERSION, created: new Date().toISOString(), name,
-    panels, selection: PCA_SELECTION};
+    view, panels, selection: curSel('pca'), selection_ae: curSel('ae'), sel_src: Object.assign({}, SEL_SRC)};
   const blob = new Blob([JSON.stringify(obj)], {type: 'application/json'});
-  sessMsg('saved ' + downloadBlob(blob, 'tofsims-session', name, 'json') + ' (' + (blob.size / 1e6).toFixed(1) + ' MB)');
+  sessMsg('saved ' + downloadBlob(blob, 'tofsims-session', name, 'json') + ' (' + (blob.size / 1e6).toFixed(1) + ' MB): spectra view, ROIs, PCA and autoencoder');
 }
 const sessName = () => $('sess_name').value.trim().slice(0, 80);
 function downloadBlob(blob, prefix, name, ext){          // returns the file name used
@@ -1202,9 +1582,9 @@ function downloadBlob(blob, prefix, name, ext){          // returns the file nam
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   return a.download;
 }
-async function exportData(){                             // tidy CSV tables + figures, built by the server
+async function exportData(){                             // tidy CSV tables + figures of every PCA and autoencoder tab
   const results = PCA_INST.map(i => i.getState().res).filter(Boolean);
-  if (!results.length){ sessMsg('nothing to export yet: run a PCA first', true); return; }
+  if (!results.length){ sessMsg('nothing to export yet: run a PCA or an autoencoder first', true); return; }
   sessMsg('preparing the zip\u2026');
   let r;
   try {
@@ -1215,6 +1595,17 @@ async function exportData(){                             // tidy CSV tables + fi
   const blob = await r.blob();
   sessMsg('saved ' + downloadBlob(blob, 'tofsims-data', sessName(), 'zip') + ' (' + (blob.size / 1e6).toFixed(1) + ' MB)');
 }
+async function restoreView(w){                           // Spectra & 2D: polarity, subsample, bin, scale, ROI and the ROI list
+  if (Array.isArray(w.rois)){ ROIS = w.rois.filter(k => (roiSplit(k)[1] || []).every(Number.isInteger)); saveRois(); }
+  if (w.bin !== undefined && [...$('bin').options].some(o => o.value === String(w.bin))) $('bin').value = String(w.bin);
+  if (w.scale) $('scale').value = w.scale;
+  if (w.sample && SAMPLES.some(s => s.sample === w.sample)){
+    POL = (SAMPLES.find(s => s.sample === w.sample) || {}).polarity || w.pol || POL;
+    fillSamples(); $('sample').value = w.sample;
+    await loadSample(w.sample);
+    if (w.roi){ ROI = w.roi.slice(); drawRoiRect(); applyRoi(); }
+  } else if (w.pol){ POL = w.pol; fillSamples(); }
+}
 async function importSession(file){
   if (!file) return;
   if (file.size > 400e6){ sessMsg('that file is too large to be a session', true); return; }
@@ -1222,27 +1613,37 @@ async function importSession(file){
   try { o = JSON.parse(await file.text()); } catch (e) { sessMsg('could not read the file: it is not valid JSON', true); return; }
   const err = checkSession(o);
   if (err){ sessMsg('cannot load this file: ' + err, true); return; }
-  if (PCA_LAST.p1 || PCA_LAST.p2 || PCA_INST.some(i => i.getState().rows.length)){
-    if (!confirm('Replace the analysis currently in this tab with the one in "' + file.name + '"?')) return;
+  if (Object.keys(PCA_LAST).length || PCA_INST.some(i => i.getState().rows.length)){
+    if (!confirm('Replace everything currently open (spectra view, PCA and autoencoder) with the session in "' + file.name + '"?')) return;
   }
-  PCA_SELECTION = {samples: [], peaks: [], labels: {}};
-  delete PCA_LAST.p1; delete PCA_LAST.p2;
-  PCA_VARIANTS.forEach((v, k) => { if (o.panels[v.key]) PCA_INST[k].setState(o.panels[v.key]); });
-  if (o.selection){                                      // the live selection is re-derived from the All-peak tab; use the saved one if there is none
-    if (!o.panels.p1 || !o.panels.p1.res)
-      PCA_SELECTION = {samples: o.selection.samples.slice(), peaks: o.selection.peaks.map(q => ({name: q.name, lo: q.lo, hi: q.hi})),
-        labels: Object.fromEntries(Object.entries(o.selection.labels).filter(([, v]) => isStr(v)))};
-  }
-  PCA_INST.forEach(i => i.renderMine());
-  const p = o.panels.p1 && (o.panels.p1.res || o.panels.p1.rows.length) ? 'p1' : 'p2';
-  showPcaSub(p);
+  const panels = o.panels || {};
+  PCA_SELS = freshSels(); SEL_SRC = {pca: 'p1', ae: 'a1'};
+  if (o.sel_src) SEL_SRC = {pca: o.sel_src.pca, ae: o.sel_src.ae};
+  Object.keys(PCA_LAST).forEach(k => delete PCA_LAST[k]);
+  // every tab is replaced; a tab the session does not have (e.g. the autoencoder in an older session) is emptied
+  const p2 = panels.p2 && panels.p2.params && panels.p2.params.src, a2 = panels.a2 && panels.a2.params && panels.a2.params.src;
+  PCA_VARIANTS.forEach((v, k) => PCA_INST[k].setState(panels[v.key] || {rows: [], params: {}, res: null}));
+  if (!o.sel_src){ if (p2) SEL_SRC.pca = p2; if (a2) SEL_SRC.ae = a2; }
+  [['pca', o.selection], ['ae', o.selection_ae]].forEach(([m, sel]) => {   // use the saved selection if its source tab has no result
+    const src = SEL_SRC[m];
+    if (sel && (!panels[src] || !panels[src].res))
+      PCA_SELS[src] = {samples: sel.samples.slice(), peaks: sel.peaks.map(q => ({name: q.name, lo: q.lo, hi: q.hi})),
+        labels: Object.fromEntries(Object.entries(sel.labels).filter(([, x]) => isStr(x)))};
+  });
+  setSelSrc('pca', SEL_SRC.pca); setSelSrc('ae', SEL_SRC.ae);
+  const shown = st => st && (st.res || st.rows.length);
+  Object.entries(METHODS).forEach(([m, M]) => {
+    const k = M.keys;
+    showPcaSub(shown(panels[k.all]) ? k.all : panels[k.filt] && panels[k.filt].res ? k.filt : panels[k.mine] && panels[k.mine].res ? k.mine : k.all);
+  });
+  if (o.view) await restoreView(o.view);
   const have = { has: k => SAMPLES.some(s => s.sample === roiSplit(k)[0]) }, used = new Set();
-  Object.values(o.panels).forEach(st => { (st.rows || []).forEach(r => used.add(r.sample)); if (st.res) st.res.names.forEach(n => used.add(n)); });
+  Object.values(panels).forEach(st => { (st.rows || []).forEach(r => used.add(r.sample)); if (st.res) st.res.names.forEach(n => used.add(n)); });
   const missing = [...used].filter(n => !have.has(n));
   if (o.name) $('sess_name').value = o.name;
   sessMsg('loaded ' + (o.name ? '"' + o.name + '" ' : '') + 'from ' + (o.created ? o.created.slice(0, 10) : 'a session file')
     + (missing.length ? '. ' + missing.length + ' of its files are not on this server (' + missing.slice(0, 3).map(disp).join(', ')
-      + (missing.length > 3 ? ', \u2026' : '') + '): the results are shown, but running the PCA again needs them' : ''), missing.length > 0);
+      + (missing.length > 3 ? ', \u2026' : '') + '): the results are shown, but running again needs them' : ''), missing.length > 0);
 }
 $('sess_save').onclick = exportSession;
 $('sess_zip').onclick = exportData;
@@ -1303,7 +1704,7 @@ async function loadSamples(){
 const UP = {jobs: [], local: {}, timer: null, sel: new Set()};
 function statusChip(j){
   const m = {uploading: ['run', 'uploading'], queued: ['run', 'queued'], processing: ['run', 'converting…'], done: ['ok', 'ready'],
-             error: ['bad', 'failed']}[j.status] || ['', j.status];
+             error: ['bad', 'failed'], skipped: ['', 'skipped (duplicate)']}[j.status] || ['', j.status];
   return '<span class="chip ' + m[0] + '" title="' + escHtml(j.message || '') + '">' + m[1] + '</span>';
 }
 function renderJobs(){
@@ -1313,7 +1714,7 @@ function renderJobs(){
     const pct = j.status === 'uploading' && loc.pct != null ? loc.pct : 100;
     return '<tr><td style="max-width:200px;overflow:hidden;text-overflow:ellipsis" title="' + escHtml(j.filename) + '">'
       + escHtml(j.filename) + '</td><td>' + mb(j.size) + '</td><td><div class="bar"><i style="width:' + pct + '%"></i></div></td><td>'
-      + statusChip(j) + (j.status === 'error' ? '<div class="muted" style="font-size:12px;max-width:260px">' + escHtml(j.message) + '</div>' : '')
+      + statusChip(j) + (['error', 'skipped'].includes(j.status) ? '<div class="muted" style="font-size:12px;max-width:260px">' + escHtml(j.message) + '</div>' : '')
       + '</td></tr>';
   }).join('');
 }
@@ -1322,7 +1723,7 @@ async function pollJobs(){
   let jobs = [];
   try { jobs = await API('/api/upload/status'); } catch (e) {}
   const was = UP.jobs.some(j => ['queued', 'processing'].includes(j.status));
-  UP.jobs = jobs.concat(UP.jobs.filter(j => j.pending));   // keep rows of files still being sent
+  UP.jobs = jobs.concat(UP.jobs.filter(j => j.pending || j.local));   // keep rows of files still being sent / skipped here
   renderJobs();
   const busy = jobs.some(j => ['uploading', 'queued', 'processing'].includes(j.status));
   if (was && !busy) await loadSamples();                    // a conversion finished
@@ -1338,7 +1739,10 @@ function sendFile(file){
     x.upload.onprogress = e => { if (e.lengthComputable){ UP.local[tmp.id].pct = Math.round(100 * e.loaded / e.total); renderJobs(); } };
     x.onload = () => {
       UP.jobs = UP.jobs.filter(j => j !== tmp);
-      if (x.status !== 202){
+      if (x.status === 409){                                 // same name already on the server: skipped
+        let msg = 'already on the server; skipped'; try { msg = JSON.parse(x.responseText).error; } catch (e) {}
+        UP.jobs.push({id: tmp.id, filename: file.name, size: file.size, status: 'skipped', message: msg});
+      } else if (x.status !== 202){
         let msg = 'upload failed'; try { msg = JSON.parse(x.responseText).error; } catch (e) {}
         UP.jobs.push({id: tmp.id, filename: file.name, size: file.size, status: 'error', message: msg});
       }
@@ -1349,35 +1753,66 @@ function sendFile(file){
     x.send(file);
   });
 }
+// mirror of uploads.safe_stem: the name a file gets on the server
+function safeStem(name){
+  const base = String(name).replace(/\\/g, '/').split('/').pop();
+  const i = base.lastIndexOf('.'), stem = i > 0 ? base.slice(0, i) : base;
+  return stem.replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^[._]+|[._]+$/g, '').slice(0, 80);
+}
+const fileExt = name => { const i = name.lastIndexOf('.'); return i > 0 ? name.slice(i + 1).toLowerCase() : ''; };
 async function uploadFiles(files){
-  for (const f of files){ await sendFile(f); await pollJobs(); }
+  try { await loadSamples(); } catch (e) {}                   // up-to-date list of what is already on the server
+  const have = new Set();                                     // "stem.ext" already uploaded, in the reference data, or arriving
+  for (const s of SAMPLES.concat(PARTIAL)) for (const e of (s.files || [])) have.add((isMine(s.sample) ? s.sample.slice(5) : s.sample) + '.' + e);
+  for (const j of UP.jobs) if (['uploading', 'queued', 'processing'].includes(j.status)) have.add(safeStem(j.filename) + '.' + fileExt(j.filename));
+  const skip = (f, msg) => UP.jobs.push({id: 's' + Math.random(), filename: f.name, size: f.size, status: 'skipped', local: true, message: msg});
+  const todo = [];
+  for (const f of files){                                     // 1) skip what is already here or twice in this batch
+    const key = safeStem(f.name) + '.' + fileExt(f.name);
+    if (safeStem(f.name) && have.has(key)){ skip(f, f.name + ' is already on the server (same name); skipped. Delete it first to upload it again.'); continue; }
+    have.add(key); todo.push(f);
+  }
+  let ok = todo;                                              // 2) ask the server which files it would refuse, before sending any byte
+  if (todo.length){
+    try {
+      const r = await fetch('/api/upload/check', {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({files: todo.map(f => ({name: f.name, size: f.size}))})});
+      if (r.ok){
+        const res = (await r.json()).results || [];
+        ok = todo.filter((f, i) => { const c = res[i]; if (c && !c.ok){ skip(f, c.reason); return false; } return true; });
+      }
+    } catch (e) {}                                            // an old server without the check: the upload itself still refuses them
+  }
+  const nskip = files.length - ok.length;
+  renderJobs();
+  if (nskip) sessMsg(nskip + ' of ' + files.length + ' files skipped before uploading (unreadable .itmx, duplicates or unsupported); ' + ok.length + ' to upload');
+  for (const f of ok){ await sendFile(f); await pollJobs(); }  // 3) one file at a time
 }
 
 // ---- Docs tab: plain-language help ---------------------------------------------
-const PCA_LAST = {};                                    // last PCA result per panel, for the "your last run" lines
 const DOC_SECTIONS = [
   ['start', 'Getting started'], ['spectra', 'Spectra & 2D'], ['binning', 'What binning does'], ['pca', 'How the PCA works'],
-  ['params', 'PCA settings'], ['select', 'Choosing peaks'], ['figs', 'The figures'], ['list', 'The peak list'], ['sessions', 'Saving your work'], ['data', 'Your own samples']];
+  ['params', 'PCA settings'], ['select', 'Choosing files & peaks'], ['figs', 'The figures'], ['list', 'The peak list'], ['sessions', 'Saving your work'], ['data', 'Your own samples']];
 let docsBuilt = false;
 function renderDocs(){
   $('docnav').innerHTML = DOC_SECTIONS.map(([id, t]) => '<a href="#doc_' + id + '">' + t + '</a>').join('');
   const last = k => {
     const r = PCA_LAST[k]; if (!r) return '';
     const ev = r.explained.slice(0, 2).map(e => (100 * e).toFixed(0) + '%').join(' and ');
-    return '<p class="muted">Your last run: ' + r.names.length + ' files, ' + r.n_features + (r.mode === 'mine' ? ' peaks' : ' buckets')
+    return '<p class="muted">Your last run (' + escHtml(PCA_TAB_NAMES[k]) + '): ' + r.names.length + ' files, ' + r.n_features + (r.mode === 'mine' ? ' peaks' : ' buckets')
       + ', ' + r.n_components + ' PCs (the first two explain ' + ev + ' of the differences).</p>';
   };
   const sec = (id, t, body) => '<section id="doc_' + id + '"><h2>' + t + '</h2>' + body + '</section>';
   const figs = [
     ['Scree plot', 'Left: how much of the differences between your samples each PC captures; a few high dots followed by low ones means a few PCs tell most of the story. Right (only when your files have labels): for each label, how its separation from the other samples is shared between the PCs.'],
-    ['Scores by PC pair', 'One panel for every pair of PCs, all labels together. Each dot is one file; files with similar spectra sit close together. Colours (and shapes) are the labels you gave, and every panel names each label group. '
+    ['Scores: PCa vs PCb', 'One full-size plot per pair of PCs, stacked vertically so each plot is large and readable (all labels together). Each dot is one file; files with similar spectra sit close together. Colours and marker shapes are the labels you gave (every label has its own colour and its own shape, never shared with another label, the same in the interactive biplot and in the figures), and every label is named in free space with a thin grey line to its centre. '
       + 'Around each label group is an outlined <b>90% ellipse</b>, drawn from that group\'s own spread. If two ellipses do not overlap, those groups are clearly different on that pair of PCs. '
       + 'The groups are exactly the labels you typed, so files with no label get no ellipse. An ellipse needs at least 3 files. <b>With 6 or fewer files in a group, every one of them is always inside its ellipse</b>, so there the ellipse shows where the group sits and whether groups overlap; it cannot point out an odd one out. '
       + 'Look for the pair of PCs where the groups are best separated.'],
-    ['Scores and loadings per PC', 'One row for every PC. Left: the score of every file on that PC as a dot plot (files in label order, shaded bands mark the labels); above the zero line is the positive side of the PC, below it the negative side. Right: the loadings of that PC as a stick spectrum, one stick per m/z; sticks up are higher in files on the positive side, sticks down on the negative side. The labels named in the top-left corner sit on the positive side, those in the bottom-left corner on the negative side. The tallest sticks are labelled with their m/z.'],
-    ['Driving peaks', 'The rule: for every PC, take the three m/z with the largest absolute loading (not a percentage; a loading is a weight, and its square is the fraction of that PC carried by the m/z), and pool them. The figure then draws the loading of each of these m/z on every PC, one coloured dot per m/z; dashed lines and grey bands separate the PCs. Dots far from zero mark the m/z that drive that PC, and the sign tells you the direction.'],
+    ['PCk scores &amp; loadings', 'One independent figure per PC, stacked vertically. Left: the score of every file on that PC as a dot plot (files in label order, shaded bands mark the labels); above the zero line is the positive side of the PC, below it the negative side. Right: the loadings of that PC as a stick spectrum, one stick per m/z; sticks up are higher in files on the positive side, sticks down on the negative side. The labels named in the top-left corner sit on the positive side, those in the bottom-left corner on the negative side. The tallest sticks are labelled with their m/z.'],
+    ['Driving peaks', 'The rule: for every PC, take the three m/z with the largest absolute loading (not a percentage; a loading is a weight, and its square is the fraction of that PC carried by the m/z), and pool them. The figure then draws the loading of each of these m/z on every PC, one dot per m/z, each m/z with its own colour and marker shape; dashed lines and grey bands separate the PCs. Dots far from zero mark the m/z that drive that PC, and the sign tells you the direction.'],
     ['Label by PC heat map', 'Only when your files have labels. One row per label, one column per PC; the number is the label\'s average score on that PC (in standard deviations), i.e. where the label sits along the PC. Red = positive side, blue = negative side. A strong colour means that PC separates the label from the others: the label is rich in the m/z with positive loadings on that PC and poor in those with negative loadings (for a blue cell, the reverse).'],
-    ['Top loadings per label', 'Only when your files have labels. One panel per label; for every m/z separately, how different the label\'s average spectrum is from the average of all files. '
+    ['Top loadings: label', 'Only when your files have labels. One independent figure per label, stacked vertically; for every m/z separately, how different the label\'s average spectrum is from the average of all files. '
       + '<b>The complete calculation</b> (c = counts of file i in m/z bucket j):<ol>'
       + '<li><b>Share of the ions</b> (if <i>normalize</i> is total-ion): x(i, j) = c(i, j) / (all counts of file i). This removes the effect of files having different total signal.</li>'
       + '<li><b>Square root</b> (if <i>sqrt transform</i> is on): x(i, j) = &radic;x(i, j). This stops the biggest peaks from dominating.</li>'
@@ -1397,7 +1832,8 @@ function renderDocs(){
       + '<li><b>PCA</b>: compare many samples at once with PCA. You can save the analysis and open it again later.</li>'
       + '<li><b>Data</b>: see all samples, add your own, delete your own.</li></ul>'
       + '<p>A typical session: open the <i>PCA</i> tab, open a group (folder) in the list and press <i>+ add</i> (or tick replicates and press <i>+ add ticked</i>); the label is filled in with the group name, edit it if you like. Press <i>Run PCA</i>, '
-      + 'look at the figures, tick the m/z you care about in the peak list, then switch to <i>Selected-peak PCA</i> and run it again on just those.</p>')
+      + 'look at the figures, untick files you want to leave out in the biplot and press <i>Run PCA on ticked files</i> to get the PCA without them in the <i>Filtered files</i> tab, '
+      + 'tick the m/z you care about in the peak list, then switch to <i>Selected-peak PCA</i> and run it again on just those.</p>')
     + sec('spectra', 'Spectra &amp; 2D',
       '<ul><li>Choose the polarity and the sample at the top. Zoom by dragging on the chart or with the slider underneath.</li>'
       + '<li>The <b>bin</b> box only changes how finely the chart is drawn; it does not change the PCA.</li>'
@@ -1427,7 +1863,7 @@ function renderDocs(){
       + '<li><b>Find the PCs.</b> PC1 is the direction along which the files differ the most; PC2 is the next biggest difference that is not already in PC1, and so on. '
       + 'Every file gets a <b>score</b> on each PC (where it sits), and every m/z gets a <b>loading</b> (how much it pulls on that PC).</li></ol>'
       + '<p>The groups you see in the plots are the <b>labels you typed</b>; nothing is grouped automatically. Each label group gets a 90% ellipse (see <i>The figures</i>).</p>'
-      + last('p1') + last('p2'))
+      + last('p1') + last('pf') + last('p2'))
     + sec('params', 'PCA settings',
       '<table><tr><td>components</td><td>How many PCs to compute. It cannot be more than the number of files minus one.</td></tr>'
       + '<tr><td>bin (u)</td><td>Bucket size of the All-peak PCA (see <i>What binning does</i>).</td></tr>'
@@ -1435,15 +1871,21 @@ function renderDocs(){
       + '<tr><td>sqrt transform</td><td>Takes the square root of the values so huge peaks do not dominate.</td></tr>'
       + '<tr><td>pass</td><td>A peak gets the <i>pass</i> mark in the peak list if it is at least 3 times higher than its strongest neighbour (so it stands out from its surroundings) and holds at least 0.5% of all ions (so it is not just noise). These limits are fixed.</td></tr>'
       + '<tr><td>peak labels / PC</td><td>How many of the most important m/z get a text label per PC in the figures. Labels that would overlap are skipped; 0 means no labels. It changes only the figures, never the result.</td></tr></table>')
-    + sec('select', 'Choosing peaks',
-      '<p>Only the <i>All-peak PCA</i> has the <b>interactive biplot</b> and the <b>peak list</b>. The <i>Selected-peak PCA</i> has neither, because its peaks and files were already chosen before it runs. '
-      + 'To use it:</p>'
+    + sec('select', 'Choosing files & peaks',
+      '<p>The <i>All-peak PCA</i> and the <i>Filtered files</i> tab have the <b>interactive biplot</b> and the <b>peak list</b>. The <i>Selected-peak PCA</i> has neither, because its peaks and files were already chosen before it runs. '
+      + 'To use them:</p>'
       + '<ol><li>Type a <b>label (group)</b> for each file (files with the same label form one group), then run the All-peak PCA.</li>'
-      + '<li>In the <b>interactive biplot</b> every dot is a file, with a shaded 90% ellipse around each label group. Pick which PCs go on the axes, and untick files in the list above the plot to leave them out.</li>'
+      + '<li>In the <b>interactive biplot</b> every dot is a file, with a shaded 90% ellipse around each label group. Pick which PCs go on the axes, and untick files in the list above the plot to leave them out. '
+      + 'Unticking only hides a file from that plot: the PCA itself and its figures still include every file.</li>'
+      + '<li><b>To compute the PCA again without the unticked files</b>, press <i>Run PCA on ticked files \u2192 Filtered files</i> (or open the <i>Filtered files</i> tab and press <i>Run PCA</i>). '
+      + 'It is the same All-peak PCA (every bucket a feature, the same settings) on only the ticked files, each with its label, so the scores, loadings, ellipses and every figure are new. '
+      + 'The All-peak PCA and your ticks stay as they are, so you can compare the two. If you change the ticks afterwards, the Filtered files tab says so; press <i>Run PCA</i> there again. '
+      + 'Rerunning is quick: the spectrum of each file is read once and kept in memory, so only the PCA and the figures are recalculated.</li>'
       + '<li>In the <b>peak list</b>, the 40 m/z with the biggest influence are ticked for you. Tick or untick the m/z you want. The <i>passing</i> filter shows only peaks that stand out; <i>ticked</i> shows only your choice.</li>'
-      + '<li>Open <i>Selected-peak PCA</i> and press <i>Run PCA</i>. It uses the files and m/z you left ticked, counts the ions inside each m/z range, and then follows the same steps as above.</li></ol>')
+      + '<li>Open <i>Selected-peak PCA</i>, choose in its <i>from</i> box whether it takes the files and m/z ticked in the All-peak PCA or in the Filtered files tab (after a Filtered files run it switches to that tab), and press <i>Run PCA</i>. '
+      + 'It counts the ions inside each m/z range, and then follows the same steps as above.</li></ol>')
     + sec('figs', 'The figures',
-      figs.map(([t, d]) => '<div style="margin:0 0 10px"><b>' + t + '.</b> ' + d + '</div>').join('') + '<p class="muted">Click a figure to open it full size. Figures are numbered in the order they appear after you run the PCA.</p>')
+      figs.map(([t, d]) => '<div style="margin:0 0 10px"><b>' + t + '.</b> ' + d + '</div>').join('') + '<p class="muted">Click a figure to open its vector PDF in a new tab, or press \u2b07 PDF to download it. Figures are numbered in the order they appear after you run the PCA.</p>')
     + sec('list', 'The peak list',
       '<table><tr><td>&#10003;</td><td>Tick the m/z to use in the Selected-peak PCA.</td></tr>'
       + '<tr><td>m/z, window</td><td>The middle and the range of the bucket.</td></tr>'
@@ -1457,7 +1899,7 @@ function renderDocs(){
       '<p>A <b>session</b> is a file that holds your analysis, so you can close the browser and carry on later, or send the file to someone else. '
       + 'The buttons are at the top of the <i>PCA</i> tab.</p>'
       + '<ul><li><b>Save session</b> downloads one file with everything in the tab: the files and the labels you gave them, the settings, '
-      + 'which files and m/z you ticked, the biplot axes, the peak-list search and filters, and the <b>results of both PCA tabs</b>, numbers and figures. '
+      + 'which files and m/z you ticked, the biplot axes, the peak-list search and filters, and the <b>results of all three PCA tabs</b> (All-peak, Filtered files, Selected-peak), numbers and figures. '
       + 'The name box is optional and becomes part of the file name. It does not contain the raw measurements.</li>'
       + '<li><b>Load session&hellip;</b> opens such a file and shows everything again exactly as you left it, with nothing recalculated. '
       + 'It asks before replacing the analysis that is open now.</li>'
@@ -1465,13 +1907,13 @@ function renderDocs(){
       + '<li>If a session uses samples that are not on this server (for example an upload you deleted, or a different computer), the results are still shown, '
       + 'and those rows are marked <i>(not on this server)</i>. You only need the samples if you want to press <i>Run PCA</i> again.</li>'
       + '<li>The app checks a file before showing it and refuses one that is damaged, edited, or not a session, and tells you why. Your current analysis is left untouched.</li></ul>'
-      + '<p><b>Export data (zip)</b> is for working with the numbers somewhere else (Excel, R, Python) or for a report. It downloads one zip with a folder for each PCA you have run. Every table is a plain CSV:</p>'
+      + '<p><b>Export data (zip)</b> is for working with the numbers somewhere else (Excel, R, Python) or for a report. It downloads one zip with a folder for each PCA you have run (<i>all_peak_pca</i>, <i>filtered_files_pca</i>, <i>selected_peak_pca</i>). Every table is a plain CSV:</p>'
       + '<ul><li><b>counts_raw.csv</b>: the raw ion counts the PCA starts from. One row per file, one column per m/z bucket, before anything is normalised.</li>'
       + '<li><b>scores.csv</b>: where each file sits on every PC.</li>'
       + '<li><b>loadings.csv</b>: one row per m/z bucket with its range, counts, share of all ions, how it compares with its neighbours, whether it passes the limits, and how strongly it pulls on every PC.</li>'
       + '<li><b>explained_variance.csv</b>: how much of the differences each PC captures.</li>'
       + '<li><b>ellipses_90.csv</b>: the 90% ellipse of every label group for every pair of PCs (centre, size and tilt), so you can redraw the scores figure.</li>'
-      + '<li><b>files.csv</b>, <b>settings.json</b> and a <b>figures</b> folder with the pictures.</li></ul>'
+      + '<li><b>files.csv</b>, <b>settings.json</b> and a <b>figures</b> folder with the vector PDF plots.</li></ul>'
       + '<p>Together these are everything behind the figures. A short README inside the zip explains each file and how to redo the PCA from the raw counts.</p>')
     + sec('data', 'Your own samples',
       '<ul><li>The <b>Data</b> tab lists all samples. Drop your <b>.itm</b> and <b>.itax</b> files on the box; they then appear in every list, marked <i>(upload)</i>.</li>'
@@ -1490,7 +1932,10 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   if (window.Plotly && b.dataset.pane === 'spectra') Plotly.Plots.resize('spec');
   if (b.dataset.pane === 'docs' && !docsBuilt) renderDocs();
   if (b.dataset.pane === 'data') renderData();
-  if (b.dataset.pane === 'stats') { const k = (document.querySelector('#pca_subtabs button.on') || {dataset: {}}).dataset.sub; if (k) showPcaSub(k); }
+  if (b.dataset.pane === 'stats' || b.dataset.pane === 'ae'){
+    const box = b.dataset.pane === 'stats' ? 'pca_subtabs' : 'ae_subtabs';
+    const k = (document.querySelector('#' + box + ' button.on') || {dataset: {}}).dataset.sub; if (k) showPcaSub(k);
+  }
 });
 
 $('dl_sel').onclick = downloadSelection;

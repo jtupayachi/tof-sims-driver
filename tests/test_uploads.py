@@ -6,7 +6,7 @@ import pytest
 
 from conftest import make_sample
 from tof_sims_driver.store import Store
-from tof_sims_driver.uploads import UploadError, UploadManager, safe_stem
+from tof_sims_driver.uploads import UploadDuplicate, UploadError, UploadManager, safe_stem
 
 
 def test_datasets_are_separate(dirs):
@@ -67,6 +67,14 @@ def test_receive_validation_and_failed_conversion(dirs):
         if j["status"] in ("done", "error"):
             break
         time.sleep(0.1)
+
+
+def test_batch_upload_keeps_over_200_jobs(dirs):
+    ref, usr = dirs
+    um = UploadManager(Store(ref, usr))
+    for i in range(210):
+        um._new_job(f"sample_{i}.itm", 1024)
+    assert len(um.jobs()) == 210
     assert j["status"] == "error" and j["message"]
     assert not (usr / "processed" / "junk").exists() and not (usr / "incoming" / "junk.itm").exists()
     assert set(st.samples) == {"refA_pos1", "refB_neg1"}
@@ -81,3 +89,38 @@ def test_pca_runs_across_reference_and_uploaded_samples(dirs):
     res = compute_pca(st, ["refA_pos1", "refC_pos2", "user:mine_pos1"], ["a", "b", "c"], 2, "tic", True, "all",
                       bin_width=1.0, figures=False)
     assert res["names"] == ["refA_pos1", "refC_pos2", "user:mine_pos1"] and res["n_components"] == 2
+
+
+def test_duplicate_names_are_skipped(dirs):
+    ref, usr = dirs
+    st = Store(ref, usr)
+    up = UploadManager(st, max_bytes=1000)
+    job = up.receive("dup.itm", io.BytesIO(b"not an itm file"), 15)
+    with pytest.raises(UploadDuplicate):                   # still arriving / converting: same name is a duplicate
+        up.receive("dup.itm", io.BytesIO(b"x" * 15), 15)
+    with pytest.raises(UploadDuplicate):                   # same name as a reference sample of that file type
+        up.receive("refA_pos1.itm", io.BytesIO(b"x" * 15), 15)
+    assert [j["status"] for j in up.jobs()][-2:] == ["skipped", "skipped"]
+    assert not (usr / "processed" / "dup_2").exists() and not (usr / "processed" / "refA_pos1").exists()
+    for _ in range(100):
+        if [j for j in up.jobs() if j["id"] == job["id"]][0]["status"] in ("done", "error"):
+            break
+        time.sleep(0.1)
+
+
+def test_batch_upload_keeps_over_200_jobs(dirs):
+    ref, usr = dirs
+    um = UploadManager(Store(ref, usr))
+    for i in range(210):
+        um._new_job(f"sample_{i}.itm", 1024)
+    assert len(um.jobs()) == 210
+
+
+def test_check_skips_unreadable_and_duplicates_before_upload(dirs):
+    ref, usr = dirs
+    um = UploadManager(Store(ref, usr))
+    assert "cannot be read" in um.check("x_pos1.itmx", 100)
+    assert "unsupported" in um.check("notes.txt", 10)
+    assert "already on the server" in um.check("refA_pos1.itm", 10)
+    assert um.check("brand_new_pos1.itm", 10) is None
+    assert "size" in um.check("brand_new_pos1.itm", 0)
