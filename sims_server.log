@@ -12571,3 +12571,2200 @@ ConnectionResetError: [Errno 104] Connection reset by peer
 2026-12-11 13:47:25,018 INFO 10.96.24.11 - "GET /cgi-bin/wa HTTP/1.1" 404 -
 2026-12-11 13:48:00,119 INFO 10.96.24.11 - "GET /cgi-bin/wa.cgi HTTP/1.1" 404 -
 2026-12-11 13:48:35,218 INFO 10.96.24.11 - "GET /cgi-bin/wa.exe HTTP/1.1" 404 -
+2026-12-11 13:49:10,320 INFO 10.96.24.11 - "GET /cgi-bin/whois.cgi HTTP/1.1" 404 -
+2026-12-11 13:49:45,866 INFO 10.96.24.11 - "GET /cgi-bin-sdb/printenv HTTP/1.1" 404 -
+2026-12-11 13:51:55,036 ERROR 500 GET /cgi-bin/status.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,037 ERROR 500 GET /cgi-bin/test-cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,037 INFO 10.96.24.11 - "GET /cgi-bin/status.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,039 ERROR 500 GET /cgi-bin/guestbook.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,042 ERROR 500 GET /logon?onok=%22%3e%3cscript%3ealert%28%27axon_logon_xss.nasl%27%29%3c%2fscript%3e:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,045 ERROR 500 GET /:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 162, in do_GET
+    return self._send(200, app_html(), "text/html", {"Cache-Control": "no-store"})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,045 ERROR 500 GET /error_page.htm:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,046 INFO 10.96.24.11 - "¬í sr >org.apache.logging.log4j.core.impl.Log4jLogEvent$LogEventProxy-²^Ãý Z isEndOfBatchZ isLocationRequiredI nanoOfMillisecondJ threadIdI threadPriorityJ " 400 -
+2026-12-11 13:51:55,046 INFO 10.96.24.11 - "GET / HTTP/1.1" 500 -
+2026-12-11 13:51:55,047 ERROR 500 GET /cgi-bin/help.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,048 INFO 10.96.24.11 - "¬í sr >org.apache.logging.log4j.core.impl.Log4jLogEvent$LogEventProxy-²^Ãý Z isEndOfBatchZ isLocationRequiredI nanoOfMillisecondJ threadIdI threadPriorityJ " 400 -
+2026-12-11 13:51:55,049 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 414, in handle_one_request
+    if not self.parse_request():
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/http/server.py", line 331, in parse_request
+    self.send_error(
+  File "/usr/lib/python3.12/http/server.py", line 491, in send_error
+    self.wfile.write(body)
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,051 ERROR 500 GET /cgi-bin/index.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,051 ERROR 500 GET /cgi-bin/index.pl:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,049 ERROR 500 GET /note.txt?F_notini=&T_note=&nomentreprise=blah&filenote=../../winnt/win.ini:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,052 ERROR 500 GET /cgi-bin/index.sh:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,054 ERROR 500 GET /cgi-bin/login.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,055 ERROR 500 GET /cgi-bin/mailit.pl:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,059 ERROR 500 GET /cgi-bin/mt/mt-load.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,060 ERROR 500 GET /cgi-bin/mt/mt-check.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,061 ERROR 500 GET /cgi-bin/mt-static/mt-check.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,061 INFO 10.96.24.11 - "GET /cgi-bin/mt/mt-check.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,062 ERROR 500 GET /cgi-bin/ncbook/book.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,063 ERROR 500 GET /cgi-bin/printenv:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,065 ERROR 500 GET /cgi-bin/quickstore.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,065 INFO 10.96.24.11 - "GET /cgi-bin/quickstore.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,064 ERROR 500 GET /cgi-bin/printenv.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,066 ERROR 500 GET /cgi-bin/search.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,067 ERROR 500 GET /xwhxybkk:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,068 INFO 10.96.24.11 - "GET /xwhxybkk HTTP/1.1" 500 -
+2026-12-11 13:51:55,069 ERROR 500 GET /cgi-bin/status:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,070 ERROR 500 GET /cgi-bin/status.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,071 INFO 10.96.24.11 - "GET /cgi-bin/status.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,072 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,073 ERROR 500 GET /cgi-bin/test.sh:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,074 ERROR 500 GET /cgi-bin/test-cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,075 ERROR 500 GET /cgi-bin/upload.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,076 ERROR 500 GET /cgi-bin/urlcount.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,077 INFO 10.96.24.11 - "GET /cgi-bin/urlcount.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,077 ERROR 500 GET /cgi-bin/viewcvs.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,078 ERROR 500 GET /cgi-bin/wa.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,079 ERROR 500 GET /cgi-bin/wa.exe:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,080 INFO 10.96.24.11 - "GET /cgi-bin/wa.exe HTTP/1.1" 500 -
+2026-12-11 13:51:55,081 ERROR 500 GET /cgi-bin/whois.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,082 INFO 10.96.24.11 - "GET /cgi-bin/test-cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,082 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 256, in do_POST
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,084 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,084 INFO 10.96.24.11 - "GET /cgi-bin/guestbook.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,085 INFO 10.96.24.11 - "GET /logon?onok=%22%3e%3cscript%3ealert%28%27axon_logon_xss.nasl%27%29%3c%2fscript%3e HTTP/1.1" 500 -
+2026-12-11 13:51:55,086 ERROR 500 GET /note.txt?F_notini=&T_note=&nomentreprise=blah&filenote=../../windows/win.ini:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,086 INFO 10.96.24.11 - "GET /error_page.htm HTTP/1.1" 500 -
+2026-12-11 13:51:55,088 INFO 10.96.24.11 - "GET /cgi-bin/help.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,088 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 162, in do_GET
+    return self._send(200, app_html(), "text/html", {"Cache-Control": "no-store"})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,087 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 414, in handle_one_request
+    if not self.parse_request():
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/http/server.py", line 331, in parse_request
+    self.send_error(
+  File "/usr/lib/python3.12/http/server.py", line 491, in send_error
+    self.wfile.write(body)
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,089 ERROR 500 GET /cgi-bin/hi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,090 INFO 10.96.24.11 - "GET /cgi-bin/index.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,091 INFO 10.96.24.11 - "GET /cgi-bin/index.pl HTTP/1.1" 500 -
+2026-12-11 13:51:55,093 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,093 INFO 10.96.24.11 - "GET /cgi-bin/index.sh HTTP/1.1" 500 -
+2026-12-11 13:51:55,094 INFO 10.96.24.11 - "GET /cgi-bin/login.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,095 INFO 10.96.24.11 - "GET /cgi-bin/mailit.pl HTTP/1.1" 500 -
+2026-12-11 13:51:55,095 INFO 10.96.24.11 - "GET /cgi-bin/mt/mt-load.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,096 INFO 10.96.24.11 - "GET /cgi-bin/mt-static/mt-check.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,097 ERROR 500 GET /cgi-bin/mt-static/mt-load.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,098 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,098 INFO 10.96.24.11 - "GET /cgi-bin/ncbook/book.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,099 INFO 10.96.24.11 - "GET /cgi-bin/printenv HTTP/1.1" 500 -
+2026-12-11 13:51:55,100 ERROR 500 GET /cgi-bin/search:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,100 INFO 10.96.24.11 - "GET /cgi-bin/search HTTP/1.1" 500 -
+2026-12-11 13:51:55,100 INFO 10.96.24.11 - "GET /cgi-bin/printenv.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,101 INFO 10.96.24.11 - "GET /cgi-bin/search.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,101 ERROR 500 GET /cgi-bin/search/search.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,107 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,107 INFO 10.96.24.11 - "GET /cgi-bin/status HTTP/1.1" 500 -
+2026-12-11 13:51:55,108 ERROR 500 GET /cgi-bin/test.cgi:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,110 INFO 10.96.24.11 - "GET /cgi-bin/test.sh HTTP/1.1" 500 -
+2026-12-11 13:51:55,111 INFO 10.96.24.11 - "GET /cgi-bin/test-cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,112 INFO 10.96.24.11 - "GET /cgi-bin/upload.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,113 ERROR 500 GET /cgi-bin/wa:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,114 INFO 10.96.24.11 - "GET /cgi-bin/wa HTTP/1.1" 500 -
+2026-12-11 13:51:55,114 INFO 10.96.24.11 - "GET /cgi-bin/viewcvs.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,115 INFO 10.96.24.11 - "GET /cgi-bin/wa.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,117 ERROR 500 GET /cgi-bin-sdb/printenv:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+2026-12-11 13:51:55,119 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,119 INFO 10.96.24.11 - "GET /cgi-bin/whois.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,121 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,126 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,128 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,129 INFO 10.96.24.11 - "GET /note.txt?F_notini=&T_note=&nomentreprise=blah&filenote=../../windows/win.ini HTTP/1.1" 500 -
+2026-12-11 13:51:55,131 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,133 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,137 INFO 10.96.24.11 - "GET /cgi-bin/hi HTTP/1.1" 500 -
+2026-12-11 13:51:55,138 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,139 INFO 10.96.24.11 - "GET /note.txt?F_notini=&T_note=&nomentreprise=blah&filenote=../../winnt/win.ini HTTP/1.1" 500 -
+2026-12-11 13:51:55,142 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,145 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,146 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,148 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,150 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,151 INFO 10.96.24.11 - "GET /cgi-bin/mt-static/mt-load.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,154 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,156 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,159 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,160 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,161 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,163 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,164 INFO 10.96.24.11 - "GET /cgi-bin/search/search.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,167 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,168 INFO 10.96.24.11 - "GET /cgi-bin/test.cgi HTTP/1.1" 500 -
+2026-12-11 13:51:55,170 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,172 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,174 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,176 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,178 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,180 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
+2026-12-11 13:51:55,181 INFO 10.96.24.11 - "GET /cgi-bin-sdb/printenv HTTP/1.1" 500 -
+2026-12-11 13:51:55,184 ERROR connection error:
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 227, in do_GET
+    return self._static(u.path)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 238, in _static
+    return self._json({"error": "not found"}, 404)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 128, in handle_one_request
+    super().handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 233, in do_GET
+    self._json({"error": f"{type(e).__name__}: {e}"}, 500)
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 147, in _json
+    self._send(code, json.dumps(obj), "application/json")
+  File "/home/cloud/tof_sims_driver/src/tof_sims_driver/server.py", line 143, in _send
+    self.end_headers()
+  File "/usr/lib/python3.12/http/server.py", line 538, in end_headers
+    self.flush_headers()
+  File "/usr/lib/python3.12/http/server.py", line 542, in flush_headers
+    self.wfile.write(b"".join(self._headers_buffer))
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+
