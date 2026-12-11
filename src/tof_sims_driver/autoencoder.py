@@ -238,9 +238,14 @@ def compute_autoencoder_shap(
         input_dim=p_kept, latent_dim=k, hidden_dim=hdim,
         activation=activation, weight_decay=weight_decay, seed=seed,
     )
-    losses = ae.fit(Xk, epochs=epochs, lr=lr)
-    scores = ae.encode(Xk)
-    x_hat = ae.decode(scores)
+    # Train on unit-RMS spectra: preprocessed ToF-SIMS spectra are tiny (RMS ~ 1e-2), so the reconstruction loss
+    # (~1e-4) would be swamped by the weight-decay penalty and the network would collapse to the mean spectrum.
+    # One global factor changes no direction, so the linear model still spans the PCA subspace.
+    xscale = float(np.sqrt(np.mean(Xk ** 2))) or 1.0
+    Xs = Xk / xscale
+    losses = ae.fit(Xs, epochs=epochs, lr=lr)
+    scores = ae.encode(Xs)
+    x_hat = ae.decode(scores) * xscale
     ae_mse = float(np.mean((x_hat - Xk) ** 2))
 
     pca_scores, evr, pca_comps, pca_backend = run_pca(Xk, k)
@@ -255,7 +260,7 @@ def compute_autoencoder_shap(
     R = Vzt.T                                          # k x k rotation
 
     def encode_rot(X):
-        return (ae.encode(X) - zmu) @ R
+        return (ae.encode(np.asarray(X, dtype=np.float64) / xscale) - zmu) @ R
 
     shap_vals = compute_kernel_shap(
         encode_rot, Xk, background=Xk.mean(axis=0),

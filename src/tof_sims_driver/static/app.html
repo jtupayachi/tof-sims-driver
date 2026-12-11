@@ -1704,17 +1704,18 @@ async function loadSamples(){
 const UP = {jobs: [], local: {}, timer: null, sel: new Set()};
 function statusChip(j){
   const m = {uploading: ['run', 'uploading'], queued: ['run', 'queued'], processing: ['run', 'converting…'], done: ['ok', 'ready'],
-             error: ['bad', 'failed'], skipped: ['', 'skipped (duplicate)']}[j.status] || ['', j.status];
+             error: ['bad', 'failed'], skipped: ['', /already on the server/i.test(j.message || '') ? 'skipped (duplicate)'
+               : /cannot be read/i.test(j.message || '') ? 'skipped (unreadable)' : 'skipped']}[j.status] || ['', j.status];
   return '<span class="chip ' + m[0] + '" title="' + escHtml(j.message || '') + '">' + m[1] + '</span>';
 }
 function renderJobs(){
   const rows = UP.jobs.slice(-8).reverse();
   $('up_jobs').innerHTML = rows.map(j => {
     const loc = UP.local[j.id] || {};
-    const pct = j.status === 'uploading' && loc.pct != null ? loc.pct : 100;
+    const pct = j.status === 'uploading' && loc.pct != null ? loc.pct : j.status === 'skipped' ? 0 : 100;   // skipped: nothing was sent
     return '<tr><td style="max-width:200px;overflow:hidden;text-overflow:ellipsis" title="' + escHtml(j.filename) + '">'
       + escHtml(j.filename) + '</td><td>' + mb(j.size) + '</td><td><div class="bar"><i style="width:' + pct + '%"></i></div></td><td>'
-      + statusChip(j) + (['error', 'skipped'].includes(j.status) ? '<div class="muted" style="font-size:12px;max-width:260px">' + escHtml(j.message) + '</div>' : '')
+      + statusChip(j) + (['error', 'skipped'].includes(j.status) ? '<div class="muted" style="font-size:12px;max-width:520px">' + escHtml(j.message) + '</div>' : '')
       + '</td></tr>';
   }).join('');
 }
