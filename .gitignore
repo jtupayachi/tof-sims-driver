@@ -4,6 +4,9 @@ For Jose/
 # Nested project — lives in its own repo (scholi/pySPM)
 pySPM/
 
+#GIT
+6b214e69313e96da05e91693/
+
 # Pipeline output (regenerable via `make data proc`)
 processed/
 
